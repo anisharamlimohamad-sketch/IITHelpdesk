@@ -100,7 +100,7 @@ namespace ItHelpdesk.Controllers
                 incident.ActionLogs.Add(newLog);
             }
 
-            return RedirectToAction("TicketDetails", new { id = incidentId });
+            return RedirectToAction("TicketDetails", new { id = incidentId, tab = "logs" });
         }
 
         [HttpGet]

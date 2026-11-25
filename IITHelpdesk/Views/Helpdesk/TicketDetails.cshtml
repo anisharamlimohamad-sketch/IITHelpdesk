@@ -8,13 +8,18 @@
     Layout = null;
     var status = Model.Status ?? "New";
 
-    bool isNewActive = status == "New";
-    bool isAssignedActive = status == "Assigned";
-    bool isInProgressActive = status == "In progress" || status == "In Progress";
-    bool isResolvedActive = status == "Resolved" || status == "Closed";
+    bool isSubmittedDone = (status != "New");
+    bool isAssignedActive = (status == "Assigned" || status == "Pending");
+    bool isAssignedDone = (status == "Investigating" || status == "In progress" || status == "In Progress" || status == "Resolved" || status == "Closed");
+    bool isInvestigatingActive = (status == "Investigating" || status == "In progress" || status == "In Progress");
+    bool isInvestigatingDone = (status == "Resolved" || status == "Closed");
+    bool isResolvedDone = (status == "Resolved" || status == "Closed"); 
 
     string activeTab = Context.Request.Query["tab"].ToString();
-    if (string.IsNullOrEmpty(activeTab)) { activeTab = "details"; }
+    if (string.IsNullOrEmpty(activeTab) || activeTab == "chat")
+    {
+        activeTab = "details";
+    }
 }
 
 <!DOCTYPE html>
@@ -23,6 +28,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ticket #@Model.Id - Helpdesk</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <style>
@@ -69,11 +75,11 @@ body {
   margin-bottom: 20px;
 }
 .brand i {
-  width: 32px; 
-  height: 32px; 
-  background: rgba(255,255,255,0.1); 
-  border-radius: 8px; 
-  display: grid; 
+  width: 32px;
+  height: 32px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+  display: grid;
   place-items: center;
 }
 .sum {
@@ -83,96 +89,96 @@ body {
   margin-bottom: 20px;
   border: 1px solid #334155;
 }
-.sum .id { 
-    font-weight: 700; 
-    font-size: 1.2rem; 
-    color: #fff; 
-    margin-bottom: 4px; 
+.sum .id {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #fff;
+  margin-bottom: 4px;
 }
-.sum .sub { 
-    font-size: 12px; 
-    color: #94a3b8; 
-    margin-bottom: 10px; 
+.sum .sub {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 10px;
 }
 .pill {
-  display: inline-flex; 
-  align-items: center; 
-  gap: 6px; 
-  background: var(--primary); 
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary);
   color: #fff;
-  padding: 3px 10px; 
-  border-radius: 999px; 
-  font-size: 11px; 
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 600;
 }
-.label { 
-    font-size: 10px; 
-    text-transform: uppercase; 
-    color: #64748b; 
-    font-weight: 600; 
-    margin-bottom: 8px; 
-    letter-spacing: 0.05em; 
+.label {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
 }
-.nav { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 6px; 
-    list-style: none; 
-    padding: 0; 
-    margin: 0; 
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 .item {
-  display: flex; 
-  align-items: center; 
-  justify-content: space-between; 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 10px 14px;
-  color: #94a3b8; 
-  text-decoration: none; 
-  border-radius: 8px; 
-  font-size: 13px; 
+  color: #94a3b8;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 500;
   transition: all 0.2s;
 }
-.item:hover { 
-    background: #1e293b; 
-    color: #fff; 
+.item:hover {
+  background: #1e293b;
+  color: #fff;
 }
-.item.active { 
-    background: var(--primary); 
-    color: #fff; 
-    font-weight: 600; 
+.item.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
 }
-.badge { 
-    background: #334155; 
-    color: #cbd5e1; 
-    font-size: 11px; 
-    padding: 2px 8px; 
-    border-radius: 20px; 
+.badge {
+  background: #334155;
+  color: #cbd5e1;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
 }
-.item.active .badge { 
-    background: #fff; 
-    color: var(--primary); 
+.item.active .badge {
+  background: #fff;
+  color: var(--primary);
 }
 .spacer { flex: 1; }
-.item.back { 
-    border: 1px solid #334155; 
-    justify-content: center; 
-    font-size: 12px; 
-    color: #cbd5e1; 
+.item.back {
+  border: 1px solid #334155;
+  justify-content: center;
+  font-size: 12px;
+  color: #cbd5e1;
 }
 
 /* Main Content */
-.main { 
-    flex: 1; 
-    padding: 24px; 
-    overflow-y: auto; 
-    background: #f8fafc; 
-    height: 100vh; 
+.main {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: #f8fafc;
+  height: 100vh;
 }
-.view { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 16px; 
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* Cards & Components */
@@ -185,241 +191,192 @@ body {
 }
 .hero {
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #fff; 
-  padding: 20px; 
+  color: #fff;
+  padding: 20px;
   border-radius: 14px;
-  display: flex; 
-  justify-content: space-between; 
+  display: flex;
+  justify-content: space-between;
   align-items: center;
 }
-.hero h1 { 
-    margin: 0; 
-    font-size: 1.8rem; 
-    font-weight: 700; 
+.hero h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
 }
-.hero .pill { 
-    background: #fff; 
-    color: var(--primary); 
+.hero .pill {
+  background: #fff;
+  color: var(--primary);
 }
 
 /* Steps Tracker */
-.steps { 
-    display: grid; 
-    grid-template-columns: repeat(4, 1fr); 
-    list-style: none; 
-    padding: 0; 
-    margin: 0; 
-    text-align: center; 
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  text-align: center;
 }
-.steps li { 
-    position: relative; 
-    font-size: 12px; 
-    color: var(--muted); 
-    padding-top: 20px; 
-    font-weight: 500; 
+.steps li {
+  position: relative;
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 20px;
+  font-weight: 500;
 }
 .steps li::before {
-    content: ""; 
-    position: absolute; 
-    top: 0; 
-    left: 50%; 
-    transform: translateX(-50%);
-    width: 12px; 
-    height: 12px; 
-    border-radius: 50%; 
-    background: #e2e8f0; 
-    border: 2px solid #fff; 
-    z-index: 2;
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  border: 2px solid #fff;
+  z-index: 2;
 }
 .steps li::after {
-    content: ""; 
-    position: absolute; 
-    top: 5px; 
-    left: 0; 
-    width: 100%; 
-    height: 2px; 
-    background: #e2e8f0; 
-    z-index: 1;
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #e2e8f0;
+  z-index: 1;
 }
-.steps li:first-child::after { 
-    left: 50%; 
-    width: 50%; 
+.steps li:first-child::after {
+  left: 50%;
+  width: 50%;
 }
-.steps li:last-child::after { 
-    width: 50%; 
+.steps li:last-child::after {
+  width: 50%;
 }
-.steps li.on { 
-    color: var(--text); 
-    font-weight: 600; 
+.steps li.on {
+  color: var(--text);
+  font-weight: 600;
 }
-.steps li.on::before { 
-    background: var(--primary); 
-    box-shadow: 0 0 0 4px rgba(37,99,235,0.15); }
+.steps li.on::before {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
+}
 
 /* Grid Info & Problem */
-.tbody { 
-    display: grid; 
-    grid-template-columns: 1fr 1.4fr; 
-    gap: 16px; 
+.tbody {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 16px;
 }
-.facts { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 12px; 
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.fact { 
-    display: flex; 
-    align-items: center; 
-    gap: 14px; 
-    background: var(--surface); 
-    border: 1px solid var(--border); 
-    border-radius: 12px; 
-    padding: 14px; 
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
 }
-.fact .ci { 
-    width: 36px; 
-    height: 36px; 
-    background: rgba(37,99,235,0.1); 
-    color: var(--primary); 
-    border-radius: 8px; 
-    display: grid; 
-    place-items: center; 
-    flex-shrink: 0; }
-.fact small { 
-    display: block; 
-    color: var(--muted); 
-    font-size: 11px; 
+.fact .ci {
+  width: 36px;
+  height: 36px;
+  background: rgba(37,99,235,0.1);
+  color: var(--primary);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
-.fact strong { 
-    font-size: 14px; 
-    color: var(--text); 
+.fact small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
 }
-
-.prob { 
-    display: flex; 
-    flex-direction: column; 
-    justify-content: space-between; 
+.fact strong {
+  font-size: 14px;
+  color: var(--text);
+}
+.prob {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .prob-title {
-    font-size: 12px; 
-    color: var(--muted); 
-    font-weight: 600; 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    margin-bottom: 12px; 
-}
-.prob-text { 
-    font-size: 1.25rem; 
-    font-weight: 700; 
-    color: var(--text); 
-    padding: 16px; 
-    background: #f8fafc; 
-    border-radius: 8px; 
-    border-left: 4px solid var(--primary); 
-    margin-bottom: 16px; 
-}
-.prob-footer { 
-    font-size: 12px; 
-    color: var(--muted); 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    border-top: 1px solid var(--border); 
-    padding-top: 12px; 
-}
-/* WhatsApp Chat Styles (Exact Match) */
-.whatsapp-bg {
-  background-color: #efeae2;
-  background-image: radial-gradient(#d4ded6 0.75px, transparent 0.75px);
-  background-size: 15px 15px;
-}
-.chat-scroll { 
-  height: 380px; 
-  overflow-y: auto; 
-  padding: 16px; 
-  display: flex; 
-  flex-direction: column; 
-}
-.chat-bubble-out { 
-  background: #dcf8c6; 
-  color: #111; 
-  padding: 8px 12px 6px 12px; 
-  border-radius: 8px 0 8px 8px; 
-  max-width: 65%; 
-  width: fit-content;
-  margin-left: auto; 
-  margin-bottom: 8px; 
-  box-shadow: 0 1px 1px rgba(0,0,0,0.1); 
-  word-break: break-word;
-  font-size: 14px;
-}
-.chat-bubble-in { 
-  background: #fff; 
-  color: #111; 
-  padding: 8px 12px 6px 12px; 
-  border-radius: 0 8px 8px 8px; 
-  max-width: 65%; 
-  width: fit-content;
-  margin-right: auto; 
-  margin-bottom: 8px; 
-  box-shadow: 0 1px 1px rgba(0,0,0,0.1); 
-  word-break: break-word;
-  font-size: 14px;
-}
-.chat-time {
-  font-size: 10px;
-  color: #667781;
-  float: right;
-  margin-left: 8px;
-  margin-top: 4px;
-  display: inline-flex;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
-/* Layout Grid Action Log yang Seimbang & Kemas */
+.prob-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+  margin-bottom: 16px;
+}
+.prob-footer {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+/* Layout Grid Action Log */
 .action-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   align-items: start;
 }
-
-.action-scroll { 
-  max-height: 420px; 
-  overflow-y: auto; 
-  padding: 12px; 
-  background: var(--bg); 
-  border-radius: 8px; 
+.action-scroll {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
 }
-
-input, textarea { 
-    width: 100%; 
-    padding: 10px 14px; 
-    border: 1px solid var(--border); 
-    border-radius: 8px; 
-    font-family: inherit; 
-    font-size: 13px; 
-    outline: none; 
-    background: #fff; 
+input, textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  box-sizing: border-box;
 }
-
-input:focus, textarea:focus { 
-    border-color: var(--primary); 
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); 
+input:focus, textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
-.btn-primary { 
-    background: var(--primary); 
-    color: #fff; 
-    border: none; 
-    border-radius: 8px; 
-    padding: 10px 16px; 
-    font-weight: 600; 
-    cursor: pointer; 
-    width: 100%; 
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
 }
-.btn-primary:hover { 
-    background: var(--primary-hover); 
+.btn-primary:hover {
+  background: var(--primary-hover);
 }
 </style>
 </head>
@@ -438,10 +395,6 @@ input:focus, textarea:focus {
   <nav class="nav">
     <a class="item @(activeTab == "details" ? "active" : "")" href="?tab=details">
       <span><i class="fa-solid fa-file-lines me-2"></i> Ticket details</span>
-    </a>
-    <a class="item @(activeTab == "chat" ? "active" : "")" href="?tab=chat">
-      <span><i class="fa-solid fa-comments me-2"></i> Chat history</span>
-      <span class="badge">@(string.IsNullOrEmpty(Model.UserReply) ? 0 : Model.UserReply.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries).Length)</span>
     </a>
     <a class="item @(activeTab == "logs" ? "active" : "")" href="?tab=logs">
       <span><i class="fa-solid fa-clipboard-list me-2"></i> Action log</span>
@@ -468,11 +421,11 @@ input:focus, textarea:focus {
 
       <div class="card" style="padding: 12px 20px;">
         <ol class="steps">
-          <li class="@(isNewActive || isAssignedActive || isInProgressActive || isResolvedActive ? "on" : "")">New</li>
-          <li class="@(isAssignedActive || isInProgressActive || isResolvedActive ? "on" : "")">Assigned</li>
-          <li class="@(isInProgressActive || isResolvedActive ? "on" : "")">In progress</li>
-          <li class="@(isResolvedActive ? "on" : "")">Resolved</li>
-        </ol>
+          <li class="on">Submitted</li>
+          <li class="@(isAssignedActive || isAssignedDone ? "on" : "")">Assigned</li>
+          <li class="@(isInvestigatingActive || isInvestigatingDone ? "on" : "")">Investigating</li>
+          <li class="@(isResolvedDone ? "on" : "")">Resolved</li>
+       </ol>
       </div>
 
       <div class="tbody">
@@ -508,74 +461,8 @@ input:focus, textarea:focus {
       </div>
     </div>
   }
-  else if (activeTab == "chat")
-  {
-    <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
-        <div>
-          <h3 style="margin: 0; font-size: 16px;">Employee @Model.EmployeeId</h3>
-          <small style="color: var(--muted);">@Model.AssetName · Admin Support</small>
-        </div>
-        <span class="badge" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);">@(string.IsNullOrEmpty(Model.UserReply) ? 0 : Model.UserReply.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries).Length)</span>
-      </div>
 
-      <div id="wall" class="whatsapp-bg chat-scroll rounded border mb-3">
-        <div style="text-align: center; margin: 8px 0 16px 0;">
-          <span style="background: #fff; padding: 4px 12px; border-radius: 8px; font-size: 11px; color: #54656f; box-shadow: 0 1px 1px rgba(0,0,0,0.05);">Today</span>
-        </div>
-
-        @if (string.IsNullOrWhiteSpace(Model.UserReply))
-        {
-          <div style="flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted);">
-            <div>
-              <i class="fa-regular fa-comment-dots fs-3 mb-2 text-primary"></i>
-              <div style="font-weight: 600; color: var(--text);">No messages yet</div>
-              <div style="font-size: 12px;">Say hello to start the conversation.</div>
-            </div>
-          </div>
-        }
-        else
-        {
-          var messages = Model.UserReply.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
-          foreach (var msg in messages)
-          {
-            bool isAdmin = msg.StartsWith("[Admin");
-            string cleanMsg = msg;
-            string timeOnly = DateTime.Now.ToString("HH:mm");
-
-            int bracketIndex = msg.IndexOf("] ");
-            if (bracketIndex != -1 && msg.StartsWith("["))
-            {
-                string headerPart = msg.Substring(1, bracketIndex - 1);
-                if (headerPart.Contains(" "))
-                {
-                    var parts = headerPart.Split(' ');
-                    if (parts.Length > 1) { timeOnly = parts[parts.Length - 1]; }
-                }
-                cleanMsg = msg.Substring(bracketIndex + 2);
-            }
-
-            <div class="@(isAdmin ? "chat-bubble-out" : "chat-bubble-in")">
-              <span>@cleanMsg</span>
-              <span class="chat-time">
-                @timeOnly
-                @if (isAdmin)
-                {
-                  <i class="fa-solid fa-check-double" style="color: #53bdeb; font-size: 9px; margin-left: 2px;"></i>
-                }
-              </span>
-            </div>
-          }
-        }
-      </div>
-
-      <form onsubmit="sendAdminMessage(event, '@Model.Id')" style="display: flex; gap: 10px;">
-        <input id="chatCommentInput" placeholder="Type a message" autocomplete="off" required style="border-radius: 999px; padding-left: 18px;" />
-        <button type="submit" class="btn-primary" style="width: 44px; height: 44px; border-radius: 50%; padding: 0; background: #25d366; display: grid; place-items: center; flex-shrink: 0;"><i class="fa-solid fa-paper-plane" style="font-size: 14px;"></i></button>
-      </form>
-    </div>
-  }
-else if (activeTab == "logs")
+  @if (activeTab == "logs")
   {
     <div class="action-grid">
       <div class="card">
@@ -583,7 +470,7 @@ else if (activeTab == "logs")
         <div class="action-scroll">
           @if (Model.ActionLogs != null && Model.ActionLogs.Any())
           {
-            foreach (var log in Model.ActionLogs.OrderBy(l => l.Timestamp))
+            @foreach (var log in Model.ActionLogs.OrderBy(l => l.Timestamp))
             {
               <div style="background: #fff; padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px;">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
@@ -620,69 +507,5 @@ else if (activeTab == "logs")
   }
 </main>
 
-<script>
-// Fungsi hantar mesej (Admin kirim mesej)
-function sendAdminMessage(event, ticketId) {
-    event.preventDefault();
-    const inputField = document.getElementById('chatCommentInput');
-    const commentText = inputField.value.trim();
-    if (!commentText) return;
-
-    const formData = new FormData();
-    formData.append('id', ticketId);
-    formData.append('comments', commentText);
-    formData.append('status', '@Model.Status');
-
-    fetch('@Url.Action("UpdateIncidentStatus", "AdminDashboard")', {
-        method: 'POST',
-        body: formData
-    }).then(response => {
-        if (response.ok) {
-            inputField.value = ''; // Kosongkan input selepas hantar
-            fetchLatestMessages(ticketId); // Terus muat semula chat
-        } else {
-            alert("Failed to send message.");
-        }
-    });
-}
-
-// Fungsi untuk ambil mesej terkini tanpa refresh seluruh halaman
-function fetchLatestMessages(ticketId) {
-    // Anda boleh bina satu Action kecil di Controller yang mengembalikan bahagian HTML chat sahaja
-    fetch('@Url.Action("GetChatMessages", "AdminDashboard")?id=' + ticketId)
-        .then(response => response.text())
-        .then(html => {
-            const wall = document.getElementById('wall');
-            if (wall) {
-                // Simpan kedudukan scroll semasa supaya ia tak mengganggu pengguna membaca
-                const isAtBottom = wall.scrollHeight - wall.scrollTop <= wall.clientHeight + 50;
-                
-                wall.innerHTML = html; // Kemas kini bahagian dinding chat
-
-                // Auto scroll ke bawah jika pengguna memang berada di bawah
-                if (isAtBottom) {
-                    wall.scrollTop = wall.scrollHeight;
-                }
-            }
-        })
-        .catch(error => console.error('Error fetching messages:', error));
-}
-
-// Auto-Refresh setiap 4 saat (Real-time Polling)
-setInterval(() => {
-    // Dapatkan ID tiket semasa dari model
-    const currentTicketId = '@Model.Id';
-    if (currentTicketId) {
-        fetchLatestMessages(currentTicketId);
-    }
-}, 4000); // 4000 milisaat = 4 saat
-
-// Scroll ke bawah semasa mula-mula buka halaman
-window.addEventListener('DOMContentLoaded', () => {
-    const wall = document.getElementById('wall');
-    if (wall) { wall.scrollTop = wall.scrollHeight; }
-});
-</script>
-</script>
 </body>
 </html>
