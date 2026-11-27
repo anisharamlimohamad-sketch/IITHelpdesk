@@ -55,16 +55,5 @@ namespace ItHelpdesk.Controllers
             }
             return RedirectToAction("UserPortal");
         }
-
-        [HttpPost]
-        public IActionResult MarkChatAsRead(string id)
-        {
-            var incident = DataStore.Incidents.FirstOrDefault(i => i.Id == id);
-            if (incident != null)
-            {
-                incident.HasUnreadMessages = false;
-            }
-            return Ok();
-        }
     }
 }

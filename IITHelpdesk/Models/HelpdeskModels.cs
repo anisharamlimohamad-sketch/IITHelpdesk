@@ -13,8 +13,6 @@
         public string ProblemDescription { get; set; }
         public string Status { get; set; } = "New";
         public string AdminComments { get; set; } = "";
-        public string UserReply { get; set; }
-        public bool HasUnreadMessages { get; set; } = true;
 
         public List<IncidentActionLog> ActionLogs { get; set; } = new List<IncidentActionLog>();
     } 
