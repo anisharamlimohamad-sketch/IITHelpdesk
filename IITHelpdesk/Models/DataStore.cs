@@ -37,5 +37,6 @@ namespace ITHelpdesk.Models
                 Status = "Pending"
             }
         };
+        public static List<Announcement> Announcements { get; set; } = new List<Announcement>();
     }
 }

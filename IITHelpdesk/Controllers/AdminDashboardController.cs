@@ -24,6 +24,11 @@ namespace ItHelpdesk.Controllers
             ViewBag.MisInProgress = DataStore.MisRequests.Count(m => m.Status == "In Progress");
             ViewBag.MisApproved = DataStore.MisRequests.Count(m => m.Status == "Approved");
 
+            ViewBag.LatestAnnouncement = DataStore.Announcements
+                .Where(a => a.IsActive)
+                .OrderByDescending(a => a.CreatedAt)
+                .FirstOrDefault();
+
             var model = new AdminDashboardTuple
             {
                 Incidents = DataStore.Incidents,
@@ -100,6 +105,35 @@ namespace ItHelpdesk.Controllers
             }
 
             return View("~/Views/Helpdesk/TicketDetails.cshtml", incident);
+        }
+
+        [HttpPost]
+        public IActionResult CreateAnnouncement(string title, string message, string type)
+        {
+            if (!string.IsNullOrWhiteSpace(title) && !string.IsNullOrWhiteSpace(message))
+            {
+                DataStore.Announcements.Insert(0, new Announcement
+                {
+                    Title = title,
+                    Message = message,
+                    Type = string.IsNullOrWhiteSpace(type) ? "Info" : type,
+                    CreatedAt = DateTime.Now,
+                    IsActive = true
+                });
+            }
+
+            return RedirectToAction("AdminDashboard");
+        }
+
+        [HttpPost]
+        public IActionResult DeleteAnnouncement(string id)
+        {
+            var item = DataStore.Announcements.FirstOrDefault(a => a.Id == id);
+            if (item != null)
+            {
+                DataStore.Announcements.Remove(item);
+            }
+            return RedirectToAction("AdminDashboard");
         }
     }
 

@@ -416,6 +416,141 @@
             padding: 50px 0 30px 0;
             margin-top: 80px;
         }
+
+        /* Custom MIS Announcement Banner */
+.mis-ann-card {
+  position: relative;
+  background: linear-gradient(125deg, #5346e8 0%, #3b28b8 55%, #2b1d94 100%);
+  border-radius: 22px;
+  padding: 24px 28px;
+  color: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 12px 28px -6px rgba(59, 40, 184, 0.35);
+}
+
+/* Dekorasi lengkung lutsinar di sebelah kanan */
+.mis-ann-card::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.mis-ann-card::after {
+  content: "";
+  position: absolute;
+  bottom: -110px;
+  right: 40px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+/* Bulatan Ikon Megafon dengan Ring Lutsinar */
+.mis-ann-icon-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mis-ann-icon-inner {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #3b66f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Badge Putih MIS Announcement */
+.mis-ann-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #3730a3;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.mis-ann-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 10px 0 6px 0;
+  letter-spacing: -0.01em;
+}
+
+.mis-ann-msg {
+  font-size: 0.96rem;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Pill highlight di dalam mesej (jika ada) */
+.mis-ann-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 2px 12px;
+  border-radius: 8px;
+  margin: 0 3px;
+  vertical-align: baseline;
+}
+
+/* Tarikh & Butang Tutup (X) */
+.mis-ann-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  position: relative;
+  z-index: 2;
+}
+
+.mis-ann-close {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 4px;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.mis-ann-close:hover {
+  color: #ffffff;
+  transform: scale(1.1);
+}
     </style>
 </head>
 <body>
@@ -884,28 +1019,6 @@
         <!-- LANDING PAGE EXTRA CONTENT -->
         <div id="landing-extra" class="mt-5 pt-4">
 
-            <!-- STATS SECTION -->
-            <div class="row g-4 mb-5 justify-content-center">
-                <div class="col-md-3 col-6">
-                    <div class="stat-card text-center">
-                        <h2 class="fw-bold text-primary mb-1">1,248</h2>
-                        <span class="text-muted small">Resolved Tickets</span>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6">
-                    <div class="stat-card text-center">
-                        <h2 class="fw-bold text-primary mb-1">15 min</h2>
-                        <span class="text-muted small">Avg Response Time</span>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6">
-                    <div class="stat-card text-center">
-                        <h2 class="fw-bold text-primary mb-1">96%</h2>
-                        <span class="text-muted small">SLA Resolution</span>
-                    </div>
-                </div>
-            </div>
-
             <!-- HOW IT WORKS -->
             <div class="text-center mb-4">
                 <span class="text-primary fw-bold text-uppercase small">How It Works</span>
@@ -1059,32 +1172,35 @@
         <!-------------- ANNOUNCEMENT BAR ---------------->
         <!-- ========================================== -->
 
-        <div class="announcement-banner my-4">
-            <div class="card border-0 rounded-4 shadow-sm overflow-hidden" style="background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);">
-                <div class="card-body p-4 text-white">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="bg-white text-primary p-3 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 50px; height: 50px;">
-                        <i class="fa-solid fa-bullhorn fs-4"></i>
-                        </div>
-                        <div class="flex-grow-1">
-                            <div class="d-flex align-items-center justify-content-between mb-1">
-                                <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold" style="font-size: 0.75rem;">
-                                    <i class="fa-solid fa-circle-info me-1"></i> MIS Announcement
-                                </span>
-                                @if (ViewBag.AnnouncementDate != null)
-                                {
-                                    <small class="text-white-50"><i class="fa-regular fa-clock me-1"></i>@ViewBag.AnnouncementDate</small>
-                                }
+        @if (ViewBag.AnnouncementTitle != null)
+        {
+            <div class="announcement-banner my-4">
+                <div class="card border-0 rounded-4 shadow-sm overflow-hidden" style="background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);">
+                    <div class="card-body p-4 text-white">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="bg-white text-primary p-3 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 50px; height: 50px;">
+                                <i class="fa-solid fa-bullhorn fs-4"></i>
                             </div>
-                            <h5 class="fw-bold mb-1 text-white">@ViewBag.AnnouncementTitle</h5>
-                            <p class="mb-0 text-white-50" style="font-size: 0.95rem; line-height: 1.5;">
-                                @ViewBag.AnnouncementContent
-                            </p>
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold" style="font-size: 0.75rem;">
+                                        <i class="fa-solid fa-circle-info me-1"></i> MIS Announcement
+                                    </span>
+                                    @if (ViewBag.AnnouncementDate != null)
+                                    {
+                                     <small class="text-white-50"><i class="fa-regular fa-clock me-1"></i>@ViewBag.AnnouncementDate</small>
+                                    }
+                                </div>
+                                <h5 class="fw-bold mb-1 text-white">@ViewBag.AnnouncementTitle</h5>
+                                <p class="mb-0 text-white-50" style="font-size: 0.95rem; line-height: 1.5;">
+                                    @ViewBag.AnnouncementContent
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        }
 
             <!-- ========================================== -->
             <!--------------- CONTACT SECTION ---------------->
@@ -1132,8 +1248,8 @@
                     </div>
                 </div>
             </div>
-      </div>
-</div>          
+        </div>
+     </div>          
 
     <!-- FOOTER -->
     <footer>

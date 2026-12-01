@@ -37,4 +37,13 @@
         public string Notes { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; } = DateTime.Now;
     }
+    public class Announcement
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper();
+        public string Title { get; set; }
+        public string Message { get; set; }
+        public string Type { get; set; } = "Info"; // Contoh: Info, Warning, Urgent
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public bool IsActive { get; set; } = true;
+    }
 } 
