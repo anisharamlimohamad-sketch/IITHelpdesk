@@ -37,6 +37,21 @@
     int cloCount = ViewBag.IncidentClosed ?? sortedIncidents.Count(i => i.Status == "Closed");
 
     double GetPct(int count) => totalCount > 0 ? Math.Round((double)count / totalCount * 100) : 0;
+
+    var misList = Model.MisRequests ?? new List<ItHelpdesk.Models.MisRequestViewModel>();
+    int misTotal = misList.Count;
+    int misPending = misList.Count(m => (m.Status ?? "Pending") == "Pending" || m.Status == "New");
+    int misInProgress = misList.Count(m => m.Status == "In Progress");
+    int misApproved = misList.Count(m => m.Status == "Approved" || m.Status == "Approve");
+
+    // Pecahan mengikut RequestType (kategori permintaan)
+    var misByType = misList
+        .GroupBy(m => string.IsNullOrWhiteSpace(m.RequestType) ? "Other" : m.RequestType)
+        .Select(g => new { Type = g.Key, Count = g.Count() })
+        .OrderByDescending(x => x.Count)
+        .ToList();
+
+    Func<int, int, int> GetMisPct = (count, total) => total > 0 ? (int)Math.Round((double)count * 100 / total) : 0;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -89,6 +104,163 @@
                 background: #1e1b4b;
                 color: #fff;
                 padding: 12px 24px;
+            }
+
+            /* Swipeable Offcanvas Sidebar */
+            .mis-sidebar-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.45);
+                backdrop-filter: blur(2px);
+                z-index: 1040;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.25s ease, visibility 0.25s ease;
+            }
+
+                .mis-sidebar-backdrop.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            .mis-swipe-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 340px;
+                max-width: 90vw;
+                height: 100vh;
+                background: #f8f9fc;
+                z-index: 1050;
+                transform: translateX(-100%);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+                display: flex;
+                flex-direction: column;
+                box-shadow: 12px 0 32px rgba(15, 23, 42, 0.18);
+                touch-action: pan-y;
+            }
+
+                .mis-swipe-sidebar.open {
+                    transform: translateX(0);
+                }
+
+            .mis-sidebar-header {
+                background: #1b1446;
+                color: #ffffff;
+                padding: 16px 18px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-shrink: 0;
+            }
+
+            .mis-sidebar-body {
+                flex: 1;
+                overflow-y: auto;
+                padding: 18px 16px;
+            }
+
+            .mis-sidebar-overview-title {
+                font-size: 1.65rem;
+                font-weight: 800;
+                color: #0f172a;
+                margin-bottom: 14px;
+                letter-spacing: -0.02em;
+            }
+
+            /* 2-Column Cards Inside Sidebar */
+            .sidebar-cards-2col {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+
+                .sidebar-cards-2col .mc {
+                    width: 100%;
+                    padding: 12px;
+                    border-radius: 14px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    text-align: left;
+                }
+
+                    .sidebar-cards-2col .mc b {
+                        font-size: 1.25rem;
+                        line-height: 1.1;
+                        display: block;
+                    }
+
+                    .sidebar-cards-2col .mc small {
+                        font-size: 0.78rem;
+                    }
+
+            /* Status Overview Box Inside Sidebar */
+            .sidebar-status-box {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 16px;
+                padding: 14px 16px;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            }
+
+            .sidebar-status-heading {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 1.25rem;
+                font-weight: 800;
+                color: #0f172a;
+                margin-bottom: 10px;
+            }
+
+            .sidebar-status-tag {
+                font-size: 0.72rem;
+                font-weight: 700;
+                padding: 2px 8px;
+                border-radius: 6px;
+                border: 1.5px solid #65a30d;
+                color: #4d7c0f;
+                background: #f7fee7;
+            }
+
+            /* Footer Switch to User Portal */
+            .mis-sidebar-footer {
+                background: #1b1446;
+                padding: 14px 16px;
+                flex-shrink: 0;
+            }
+
+            .mis-sidebar-portal-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                width: 100%;
+                padding: 11px 16px;
+                border-radius: 999px;
+                border: 1.5px solid rgba(255, 255, 255, 0.35);
+                color: #ffffff;
+                font-weight: 600;
+                text-decoration: none;
+                transition: background 0.2s ease, border-color 0.2s ease;
+            }
+
+                .mis-sidebar-portal-btn:hover {
+                    background: rgba(255, 255, 255, 0.12);
+                    border-color: #ffffff;
+                    color: #ffffff;
+                }
+
+            /* Edge swipe handle on mobile/tablet */
+            .mis-edge-swipe-zone {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 18px;
+                height: 100vh;
+                z-index: 1035;
             }
 
             .header-icon-box {
@@ -649,6 +821,9 @@
     <div class="navbar-custom">
         <div class="container-fluid d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
+                <button type="button" id="openSidebarBtn" class="btn btn-sm btn-outline-light border-0 px-2 py-1" title="Open Summary Sidebar">
+                    <i class="fa-solid fa-bars fs-5"></i>
+                </button>
                 <div class="header-icon-box"><i class="fa-solid fa-shield-halved"></i></div>
                 <h5 class="text-white mb-0 fw-bold">MIS Dashboard</h5>
             </div>
@@ -657,362 +832,437 @@
                         data-bs-toggle="modal" data-bs-target="#newAnnouncementModal">
                     <i class="fa-solid fa-bullhorn text-primary"></i> New Announcement
                 </button>
-                <a asp-controller="UserPortal" asp-action="UserPortal" class="btn-portal-back">
-                    <i class="fa-solid fa-arrow-left me-1"></i> Switch to User Portal
-                </a>
             </div>
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!----------- SWIPEABLE SIDEBAR + BACKDROP ------->
+    <!-- ========================================== -->
+
+    <div id="misSidebarBackdrop" class="mis-sidebar-backdrop"></div>
+    <div id="misEdgeSwipeZone" class="mis-edge-swipe-zone"></div>
+
+    <aside id="misSwipeSidebar" class="mis-swipe-sidebar" aria-label="Overview Sidebar">
+        <div class="mis-sidebar-header">
+            <span class="fw-bold">Summary &amp; Filters</span>
+            <button type="button" id="closeSidebarBtn" class="btn btn-sm btn-outline-light border-0" aria-label="Close Sidebar">
+                <i class="fa-solid fa-xmark fs-5"></i>
+            </button>
+        </div>
+
+        <div class="mis-sidebar-body">
+
+            <!-- ========================================== -->
+            <!---------- MODE 1: MIS SUPPORT SIDEBAR --------->
+            <!-- ========================================== -->
+
+            <div id="sidebar-support-panel">
+                <div class="mis-sidebar-overview-title">Overview</div>
+
+                <div class="sidebar-cards-2col">
+                    <button type="button" class="mc c-all active" data-filter="all">
+                        <div><b>@totalCount</b><small>All tickets</small></div>
+                        <div class="ic"><i class="fa-solid fa-ticket"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-new" data-filter="New">
+                        <div><b>@newCount</b><small>New</small></div>
+                        <div class="ic"><i class="fa-solid fa-star"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-pen" data-filter="Pending">
+                        <div><b>@penCount</b><small>Pending</small></div>
+                        <div class="ic"><i class="fa-regular fa-clock"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-asg" data-filter="Assigned">
+                        <div><b>@asgCount</b><small>Assigned</small></div>
+                        <div class="ic"><i class="fa-solid fa-user-check"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-inv" data-filter="Investigating">
+                        <div><b>@invCount</b><small>Investigating</small></div>
+                        <div class="ic"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-res" data-filter="Resolved">
+                        <div><b>@resCount</b><small>Resolved</small></div>
+                        <div class="ic"><i class="fa-solid fa-check"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-clo" data-filter="Closed">
+                        <div><b>@cloCount</b><small>Closed</small></div>
+                        <div class="ic"><i class="fa-solid fa-lock"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-urg" data-filter="urgent">
+                        <div><b>@urgentOpen</b><small>Urgent open</small></div>
+                        <div class="ic"><i class="fa-solid fa-bolt"></i></div>
+                    </button>
+                </div>
+
+                <div class="sidebar-status-box">
+                    <div class="sidebar-status-heading">
+                        <span class="sidebar-status-tag">Status</span>
+                        <span>Overview</span>
+                    </div>
+
+                    <div class="progress-multi">
+                        <div class="bar-seg" style="width: @GetPct(newCount)%; background: var(--new);"></div>
+                        <div class="bar-seg" style="width: @GetPct(penCount)%; background: var(--pen);"></div>
+                        <div class="bar-seg" style="width: @GetPct(asgCount)%; background: var(--asg);"></div>
+                        <div class="bar-seg" style="width: @GetPct(invCount)%; background: var(--inv);"></div>
+                        <div class="bar-seg" style="width: @GetPct(resCount)%; background: var(--res);"></div>
+                        <div class="bar-seg" style="width: @GetPct(cloCount)%; background: var(--clo);"></div>
+                    </div>
+
+                    <div class="status-row">
+                        <span class="dot-label"><span class="dot" style="background: var(--new);"></span> New</span>
+                        <div><span class="me-3">@newCount</span><span class="text-muted">@GetPct(newCount)%</span></div>
+                    </div>
+                    <div class="status-row">
+                        <span class="dot-label"><span class="dot" style="background: var(--pen);"></span> Pending</span>
+                        <div><span class="me-3">@penCount</span><span class="text-muted">@GetPct(penCount)%</span></div>
+                    </div>
+                    <div class="status-row">
+                        <span class="dot-label"><span class="dot" style="background: var(--asg);"></span> Assigned</span>
+                        <div><span class="me-3">@asgCount</span><span class="text-muted">@GetPct(asgCount)%</span></div>
+                    </div>
+                    <div class="status-row">
+                        <span class="dot-label"><span class="dot" style="background: var(--inv);"></span> Investigating</span>
+                        <div><span class="me-3">@invCount</span><span class="text-muted">@GetPct(invCount)%</span></div>
+                    </div>
+                    <div class="status-row">
+                        <span class="dot-label"><span class="dot" style="background: var(--res);"></span> Resolved</span>
+                        <div><span class="me-3">@resCount</span><span class="text-muted">@GetPct(resCount)%</span></div>
+                    </div>
+                    <div class="status-row mb-0">
+                        <span class="dot-label"><span class="dot" style="background: var(--clo);"></span> Closed</span>
+                        <div><span class="me-3">@cloCount</span><span class="text-muted">@GetPct(cloCount)%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!---------- MODE 2: MIS REQUESTS SIDEBAR -------->
+            <!-- ========================================== -->
+
+            <div id="sidebar-mis-panel" style="display: none;">
+                <div class="mis-sidebar-overview-title">MIS Requests</div>
+
+                <div class="sidebar-cards-2col">
+                    <button type="button" class="mc c-all active" data-mis-filter="all">
+                        <div><b>@misTotal</b><small>All requests</small></div>
+                        <div class="ic"><i class="fa-solid fa-laptop"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-pen" data-mis-filter="Pending">
+                        <div><b>@misPending</b><small>Pending</small></div>
+                        <div class="ic"><i class="fa-regular fa-clock"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-inv" data-mis-filter="In Progress">
+                        <div><b>@misInProgress</b><small>In Progress</small></div>
+                        <div class="ic"><i class="fa-solid fa-spinner"></i></div>
+                    </button>
+
+                    <button type="button" class="mc c-res" data-mis-filter="Approved">
+                        <div><b>@misApproved</b><small>Approved</small></div>
+                        <div class="ic"><i class="fa-solid fa-check"></i></div>
+                    </button>
+                </div>
+
+                <div class="sidebar-status-box mb-3">
+                    <div class="sidebar-status-heading">
+                        <span class="sidebar-status-tag">Status</span>
+                        <span>Requests</span>
+                    </div>
+
+                    <div class="progress-multi">
+                        <div class="bar-seg" style="width: @GetMisPct(misPending, misTotal)%; background: var(--pen);"></div>
+                        <div class="bar-seg" style="width: @GetMisPct(misInProgress, misTotal)%; background: var(--inv);"></div>
+                        <div class="bar-seg" style="width: @GetMisPct(misApproved, misTotal)%; background: var(--res);"></div>
+                    </div>
+
+                    <div class="status-row">
+                        <span class="dot-label"><span class="dot" style="background: var(--pen);"></span> Pending</span>
+                        <div><span class="me-3">@misPending</span><span class="text-muted">@GetMisPct(misPending, misTotal)%</span></div>
+                    </div>
+                    <div class="status-row">
+                        <span class="dot-label"><span class="dot" style="background: var(--inv);"></span> In Progress</span>
+                        <div><span class="me-3">@misInProgress</span><span class="text-muted">@GetMisPct(misInProgress, misTotal)%</span></div>
+                    </div>
+                    <div class="status-row mb-0">
+                        <span class="dot-label"><span class="dot" style="background: var(--res);"></span> Approved</span>
+                        <div><span class="me-3">@misApproved</span><span class="text-muted">@GetMisPct(misApproved, misTotal)%</span></div>
+                    </div>
+                </div>
+
+                <div class="sidebar-status-box">
+                    <div class="sidebar-status-heading" style="font-size: 1.05rem;">
+                        <span>Request Categories</span>
+                    </div>
+                    @if (misByType.Any())
+                    {
+                        foreach (var cat in misByType)
+                        {
+                            <div class="status-row">
+                                <span class="dot-label"><span class="dot" style="background: #4f46e5;"></span> @cat.Type</span>
+                                <div><span class="fw-semibold">@cat.Count</span></div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-muted small">No request categories yet.</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="mis-sidebar-footer">
+            <a href="@Url.Action("UserPortal", "UserPortal")" class="mis-sidebar-portal-btn">
+                <i class="fa-solid fa-arrow-left"></i> Switch to User Portal
+            </a>
+        </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!---------------- MAIN CONTENT ----------------->
+    <!-- ========================================== -->
+
     <div class="container-fluid px-4 my-3 pb-5">
-
-     <!-- ========================================== -->  
-     <!---------------- NAV HEADER  ------------------->
-     <!-- ========================================== -->
-
+        <!-- NAV HEADER -->
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h3 class="fw-bold mb-0">Overview</h3>
             <ul class="nav tabs-header-wrap" id="adminDashboardTabs" role="tablist">
                 <li class="nav-item">
-                    <button class="nav-link active" id="incidents-tab" data-bs-toggle="tab" data-bs-target="#incidents-pane" type="button">
+                    <button class="nav-link active" id="incidents-tab" data-bs-toggle="tab" data-bs-target="#incidents-pane" type="button" role="tab">
                         MIS Support List
                     </button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" id="mis-tab" data-bs-toggle="tab" data-bs-target="#mis-pane" type="button">
+                    <button class="nav-link" id="mis-tab" data-bs-toggle="tab" data-bs-target="#mis-pane" type="button" role="tab">
                         MIS Requests List
                     </button>
                 </li>
             </ul>
         </div>
 
-        <!-- ========================================== -->
-        <!---------------- SUPPORT LIST ------------------>
-        <!-- ========================================== -->
+        <div class="tab-content" id="adminDashboardTabContent">
 
-        <div class="tab-content" id="adminDashboardContent">
-        <div class="tab-pane fade show active" id="incidents-pane" role="tabpanel">
+            <!-- ========================================== -->
+            <!----------- TAB 1: MIS SUPPORT LIST ------------>
+            <!-- ========================================== -->
 
-        <div class="dashboard-grid">
-        <div>
-        <div class="cards-grid">
-        <button type="button" class="mc c-all active" data-filter="all">
-        <div><b>@totalCount</b><small>All tickets</small></div>
-        <div class="ic"><i class="fa-solid fa-ticket"></i></div>
-        </button>
+            <div class="tab-pane fade show active" id="incidents-pane" role="tabpanel">
+            <div class="main-panel-card">
+            <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="dot" style="width:10px; height:10px; background:var(--ink); border-radius:50%;"></span>
+               <h3 id="panelTitle">MIS Support Tickets</h3>
+              <span class="badge-pill-soft" id="recordCount">@sortedIncidents.Count records</span>
+              @if (urgentOpen > 0)
+              {
+               <span class="badge-pill-urg"><i class="fa-solid fa-bolt me-1"></i>@urgentOpen urgent open</span>
+              }
+            </div>
 
-        <button type="button" class="mc c-new" data-filter="New">
-        <div><b>@newCount</b><small>New</small></div>
-        <div class="ic"><i class="fa-solid fa-star"></i></div>
-        </button>
-
-        <button type="button" class="mc c-pen" data-filter="Pending">
-        <div><b>@penCount</b><small>Pending</small></div>
-        <div class="ic"><i class="fa-regular fa-clock"></i></div>
-       </button>
-
-        <button type="button" class="mc c-asg" data-filter="Assigned">
-        <div><b>@asgCount</b><small>Assigned</small></div>
-        <div class="ic"><i class="fa-solid fa-user-check"></i></div>
-        </button>
-
-        <button type="button" class="mc c-inv" data-filter="Investigating">
-        <div><b>@invCount</b><small>Investigating</small></div>
-        <div class="ic"><i class="fa-solid fa-magnifying-glass"></i></div>
-        </button>
-
-        <button type="button" class="mc c-res" data-filter="Resolved">
-        <div><b>@resCount</b><small>Resolved</small></div>
-        <div class="ic"><i class="fa-solid fa-check"></i></div>
-        </button>
-
-        <button type="button" class="mc c-clo" data-filter="Closed">
-        <div><b>@cloCount</b><small>Closed</small></div>
-        <div class="ic"><i class="fa-solid fa-lock"></i></div>
-        </button>
-
-        <button type="button" class="mc c-urg" data-filter="urgent">
-        <div><b>@urgentOpen</b><small>Urgent open</small></div>
-        <div class="ic"><i class="fa-solid fa-bolt"></i></div>
-        </button>
-        </div>
-
-        <!-- ========================================== -->
-        <!-------------- STATUS OVERVIEW ----------------->
-        <!-- ========================================== -->
-
-        <div class="status-overview-card">
-           <h6 class="fw-bold mb-1" style="font-size: 13px;">Status overview</h6>
-           <div class="progress-multi">
-              <div class="bar-seg" style="width: @GetPct(newCount)%; background: var(--new);"></div>
-              <div class="bar-seg" style="width: @GetPct(penCount)%; background: var(--pen);"></div>
-              <div class="bar-seg" style="width: @GetPct(asgCount)%; background: var(--asg);"></div>
-              <div class="bar-seg" style="width: @GetPct(invCount)%; background: var(--inv);"></div>
-              <div class="bar-seg" style="width: @GetPct(resCount)%; background: var(--res);"></div>
-              <div class="bar-seg" style="width: @GetPct(cloCount)%; background: var(--clo);"></div>
-           </div>
-
-
-           <div class="status-row">
-              <span class="dot-label"><span class="dot" style="background: var(--new);"></span> New</span>
-              <div><span class="me-3">@newCount</span><span class="text-muted">@GetPct(newCount)%</span></div>
-           </div>
-
-           <div class="status-row">
-              <span class="dot-label"><span class="dot" style="background: var(--pen);"></span> Pending</span>
-              <div><span class="me-3">@penCount</span><span class="text-muted">@GetPct(penCount)%</span></div>
-           </div>
-
-           <div class="status-row">
-              <span class="dot-label"><span class="dot" style="background: var(--asg);"></span> Assigned</span>
-              <div><span class="me-3">@asgCount</span><span class="text-muted">@GetPct(asgCount)%</span></div>
-           </div>
-
-           <div class="status-row">
-              <span class="dot-label"><span class="dot" style="background: var(--inv);"></span> Investigating</span>
-              <div><span class="me-3">@invCount</span><span class="text-muted">@GetPct(invCount)%</span></div>
-           </div>
-
-           <div class="status-row">
-              <span class="dot-label"><span class="dot" style="background: var(--res);"></span> Resolved</span>
-              <div><span class="me-3">@resCount</span><span class="text-muted">@GetPct(resCount)%</span></div>
-           </div>
-
-           <div class="status-row mb-0">
-               <span class="dot-label"><span class="dot" style="background: var(--clo);"></span> Closed</span>
-               <div><span class="me-3">@cloCount</span><span class="text-muted">@GetPct(cloCount)%</span></div>
-           </div>
-        </div>
-      </div>
-
-
-        <!-- ========================================== -->
-        <!----------- RIGHT: TABLE & ACTIONS ------------->
-        <!-- ========================================== -->
-
-        <div class="main-panel-card">
-        <div class="panel-header">
-        <div class="panel-title-group">
-        <span class="dot" style="width:10px; height:10px; background:var(--ink); border-radius:50%;"></span>
-        <h3 id="panelTitle">MIS Support Tickets</h3>
-        <span class="badge-pill-soft" id="recordCount">@sortedIncidents.Count records</span>
-        @if (urgentOpen > 0)
-        {
-        <span class="badge-pill-urg"><i class="fa-solid fa-bolt me-1"></i>@urgentOpen urgent open</span>
-        }
-        </div>
-
-        <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="tableSearchInput" placeholder="Search ID, asset, problem..." />
-        </div>
-        </div>
-
-        <div class="table-wrap">
-        <table class="tbl">
-        <thead>
-        <tr>
-         <th style="width: 30px;">#</th>
-         <th>Ticket</th>
-         <th>Category</th>
-         <th>Location</th>
-         <th>Problem</th>
-         <th>Status</th>
-         <th>Admin comments</th>
-         <th>Action</th>
-        </tr>
-        </thead>
-
-        <tbody>
-
-        @if (sortedIncidents.Any())
-        {
-        for (int i = 0; i < sortedIncidents.Count; i++)
-        {
-        var item = sortedIncidents[i];
-        var status = item.Status ?? "New";
-        var category = item.Category ?? "General";
-        var urgent = IsUrgent(category);
-        var rowClass = category == "SATO Case" ? "urgent-sato" : category == "VIP Case" ? "urgent-vip" : "";
-        var sm = statusMap.TryGetValue(status, out var found) ? found : statusMap["Pending"];
-
-        <tr class="incident-row @rowClass" data-status="@status" data-urgent="@(urgent ? "true" : "false")" 
-            style="cursor: pointer;" 
-            onclick="if(event.target.closest('button') || event.target.closest('form') || event.target.closest('.modal')) return; location.href='@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })'">
-        <td class="row-number text-muted">@(i + 1)</td>
-        
-        <td>
-           <div class="ticket-meta">      
-           <b class="text-primary">@item.Id</b>
-           <small class="text-muted d-block">@item.EmployeeId · @item.AssetName</small>
-           </div>
-        </td>
-     
-        <td>
-        @if (category == "SATO Case")
-        {
-        <span class="case-tag case-sato"><i class="fa-solid fa-bolt"></i> SATO Case <em>URGENT</em></span>
-        }
-        else if (category == "VIP Case")
-        {
-        <span class="case-tag case-vip"><i class="fa-solid fa-crown"></i> VIP Case <em>URGENT</em></span>
-        }
-        else
-        {
-        <span class="asset-badge">@category</span>
-        }
-        </td>
-        
-        <td>
-        <div class="loc-meta">
-        <div>@item.Department</div>
-        <div>@item.Section · @item.Area</div>
-        </div>
-        </td>
-
-        <td style="max-width: 180px;">@item.ProblemDescription</td>
-        <td>
-        <span class="st-pill st-@(sm.Css)">@status</span>
-        </td>
-
-        <td>
-        
-        <!-- ========================================== -->
-        <!---------------- CHAT & ACTION LOG -------------->
-        <!-- ========================================== -->
-
-        <div class="mb-1">
-        @if (string.IsNullOrWhiteSpace(item.AdminComments))
-        {
-        <span class="text-muted small fs-7">No comment</span>
-        }
-        else
-        {
-        <span class="small"><strong>Admin:</strong> @item.AdminComments</span>
-        }
-        </div>
-
-        <!-- ========================================== -->
-        <!--------------- ADMIN COMMENTS / VIEW DETAILS -->
-        <!-- ========================================== -->
-
-        <td>
-            <a href="@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })" 
-               class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 shadow-sm"
-               style="font-size: 11px; border-radius: 20px; padding: 5px 14px;">
-                <i class="fa-solid fa-eye"></i> View Details
-            </a>
-        </td>
-        
-        <td>
-        <form asp-action="UpdateIncidentStatus" method="post" class="d-flex align-items-center gap-1">
-        <input type="hidden" name="id" value="@item.Id" />
-        <select name="status" class="select-status-custom">
-        <option selected="@(status == "New")">New</option>
-        <option selected="@(status == "Assigned")">Assigned</option>
-        <option selected="@(status == "Pending")">Pending</option>
-        <option selected="@(status == "Investigating")">Investigating</option>
-        <option selected="@(status == "Resolved")">Resolved</option>
-        <option selected="@(status == "Closed")">Closed</option>
-        </select>
-        
-        <input type="text" name="comments" placeholder="Add note..." class="input-note-custom" />
-        <button type="submit" class="btn btn-sm btn-primary py-1 px-2">Save</button>
-        </form>
-        </td>
-        </tr>
-        }
-        }
-        else
-        {
-        <tr>
-        <td colspan="8" class="text-center py-4 text-muted">No incident reports found.</td>
-        </tr>
-        }
-        </tbody>
-        </table>
-        </div>
-        </div>
-        </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!------------- MIS Request List ----------------->
-        <!-- ========================================== -->
-
-        <div class="tab-pane fade" id="mis-pane" role="tabpanel">
-           <div class="main-panel-card mt-3">
-               <div class="panel-header">
-                   <div class="panel-title-group">
-                       <span class="dot" style="width:10px; height:10px; background:var(--ink); border-radius:50%;"></span>
-                         <h3>MIS Request List</h3>
-                       <span class="badge-pill-soft">@(Model.MisRequests?.Count ?? 0) records</span>
-                   </div>
+               <div class="search-box">
+                 <i class="fa-solid fa-magnifying-glass"></i>
+               <input type="text" id="tableSearchInput" placeholder="Search ID, asset, problem..." />
                </div>
+            </div>
 
                <div class="table-wrap">
-                   <table class="tbl" style="min-width:900px;">
-                       <thead>
-                           <tr>
-                             <th style="width:50px;">#</th>
-                             <th>REQUESTER ID</th>
-                             <th>DEPARTMENT</th>
-                             <th>REQUEST TYPE</th>
-                             <th>NEW HIRE NAME</th>
-                             <th>NEEDED DATE</th>
-                             <th>STATUS</th>
-                             <th style="width:160px;">ACTION</th>
-                           </tr>
-                       </thead>
-                       <tbody>
-                            @if (Model.MisRequests != null && Model.MisRequests.Any())
-                            {
-                                for (int i = 0; i < Model.MisRequests.Count; i++)
-                                {
-                                var mis = Model.MisRequests[i];
-                                var misStatus = mis.Status ?? "Pending";
+               <table class="tbl">
+                    <thead>
+                       <tr>
+                         <th style="width: 30px;">#</th>
+                         <th>Ticket</th>
+                         <th>Category</th>
+                         <th>Location</th>
+                         <th>Problem</th>
+                         <th>Status</th>
+                         <th>Admin comments</th>
+                         <th>Action</th>
+                       </tr>
+                    </thead>
 
-                                // Tentukan kelas CSS & ikon berdasarkan 3 status
-                                string statusCss = "st-pending";
-                                string iconCss = "fa-regular fa-clock";
+               <tbody>
+               @if (sortedIncidents.Any())
+               {
+               for (int i = 0; i < sortedIncidents.Count; i++)
+               {
+                    var item = sortedIncidents[i];
+                    var status = item.Status ?? "New";
+                    var category = item.Category ?? "General";
+                    var urgent = IsUrgent(category);
+                    var rowClass = category == "SATO Case" ? "urgent-sato" : category == "VIP Case" ? "urgent-vip" : "";
+                    var sm = statusMap.TryGetValue(status, out var found) ? found : statusMap["Pending"];
 
-                                if (misStatus == "In Progress")
-                                {
-                                    statusCss = "st-progress";
-                                    iconCss = "fa-solid fa-spinner fa-spin-pulse";
-                                }
-                                else if (misStatus == "Approved" || misStatus == "Approve")
-                                {
-                                    statusCss = "st-approved";
-                                    iconCss = "fa-solid fa-check";
-                                }
+                    <tr class="incident-row @rowClass" data-status="@status" data-urgent="@(urgent ? "true" : "false")"
+                        style="cursor: pointer;"
+                        onclick="if(event.target.closest('a, button, input, select, form, .modal')) return; location.href='@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })'">
+                        <td class="row-number text-muted">@(i + 1)</td>
 
+                        <td>
+                        <div class="ticket-meta">
+                          <b class="text-primary">@item.Id</b>
+                          <small class="text-muted d-block">@item.EmployeeId · @item.AssetName</small>
+                        </div>
+                        </td>
+
+                        <td>
+                        @if (category == "SATO Case")
+                        {
+                         <span class="case-tag case-sato"><i class="fa-solid fa-bolt"></i> SATO Case <em>URGENT</em></span>
+                        }
+                        else if (category == "VIP Case")
+                        {
+                         <span class="case-tag case-vip"><i class="fa-solid fa-crown"></i> VIP Case <em>URGENT</em></span>
+                        }
+                        else
+                        {
+                         <span class="asset-badge">@category</span>
+                        }
+                        </td>
+
+                        <td>
+                        <div class="loc-meta">
+                        <div>@item.Department</div>
+                        <div>@item.Section · @item.Area</div>
+                        </div>
+                        </td>
+
+                        <td style="max-width: 180px;">@item.ProblemDescription</td>
+
+                        <td>
+                           <span class="st-pill st-@(sm.Css)">@status</span>
+                        </td>
+
+                        <td>
+                           @if (string.IsNullOrWhiteSpace(item.AdminComments))
+                           {
+                            <span class="text-muted small fs-7">No comment</span>
+                           }
+                           else
+                           {
+                            <span class="small"><strong>Admin:</strong> @item.AdminComments</span>
+                           }
+                        </td>
+
+                        <td>
+                        <form asp-action="UpdateIncidentStatus" method="post" class="d-flex align-items-center gap-2 flex-nowrap">
+                           <input type="hidden" name="id" value="@item.Id" />
+                           <select name="status" class="select-status-custom">
+                                <option selected="@(status == "New")">New</option>
+                                <option selected="@(status == "Assigned")">Assigned</option>
+                                <option selected="@(status == "Pending")">Pending</option>
+                                <option selected="@(status == "Investigating")">Investigating</option>
+                                <option selected="@(status == "Resolved")">Resolved</option>
+                                <option selected="@(status == "Closed")">Closed</option>
+                           </select>
+                           <input type="text" name="comments" placeholder="Add note..." class="input-note-custom" />
+                           <button type="submit" class="btn btn-sm btn-primary py-1 px-2 text-nowrap">Save</button>
+                           <a href="@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })"
+                                 class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-1 shadow-sm text-nowrap"
+                                 style="font-size: 11px; border-radius: 20px; padding: 5px 14px;">
+                                 <i class="fa-solid fa-eye"></i> View Details
+                           </a>
+                        </form>
+                        </td>
+                    </tr>
+               }
+               }
+               else
+               {
+                    <tr>
+                      <td colspan="8" class="text-center py-4 text-muted">No incident reports found.</td>
+                    </tr>
+               }
+               </tbody>
+               </table>
+               </div>
+            </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!------------- TAB 2: MIS REQUEST LIST ---------->
+            <!-- ========================================== -->
+
+            <div class="tab-pane fade" id="mis-pane" role="tabpanel">
+                <div class="main-panel-card mt-3">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <span class="dot" style="width:10px; height:10px; background:var(--ink); border-radius:50%;"></span>
+                            <h3>MIS Request List</h3>
+                            <span class="badge-pill-soft">@(Model.MisRequests?.Count ?? 0) records</span>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="tbl" style="min-width:900px;">
+                            <thead>
                                 <tr>
-                                  <td class="num">@(i + 1)</td>
-                                  <td class="eid">@mis.RequesterEmployeeId</td>
-                                  <td>@mis.Department</td>
-                                  <td><span class="badge-asset-tag">@mis.RequestType</span></td>
-                                  <td>@(string.IsNullOrEmpty(mis.NewHireName) ? "-" : mis.NewHireName)</td>
-                                  <td>@mis.NeededDate.ToString("yyyy-MM-dd")</td>
-                                  <td>
-                                 <!-- Badge status interaktif dengan hover effect -->
-                                  <span class="st-req @statusCss">
-                                     <i class="@iconCss"></i> @misStatus
-                                  </span>
-                                  </td>
-                                  <td>
-                                      <form asp-action="UpdateMisStatus" method="post" class="act d-flex gap-2 align-items-center">
-                                      <input type="hidden" name="id" value="@mis.Id" />
-                                      <select name="status" class="select-status-custom">
-                                          <option selected="@(misStatus == "Pending" || misStatus == "New")">Pending</option>
-                                          <option selected="@(misStatus == "In Progress")">In Progress</option>
-                                          <option selected="@(misStatus == "Approved" || misStatus == "Approve")">Approved</option>
-                                      </select>
-                                          <button type="submit" class="btn-save-purple">Save</button>
-                                      </form>
-                                  </td>
+                                    <th style="width:50px;">#</th>
+                                    <th>REQUESTER ID</th>
+                                    <th>DEPARTMENT</th>
+                                    <th>REQUEST TYPE</th>
+                                    <th>NEW HIRE NAME</th>
+                                    <th>NEEDED DATE</th>
+                                    <th>STATUS</th>
+                                    <th style="width:160px;">ACTION</th>
                                 </tr>
-                                }
+                            </thead>
+                            <tbody>
+                                @if (Model.MisRequests != null && Model.MisRequests.Any())
+                                {
+                                    for (int i = 0; i < Model.MisRequests.Count; i++)
+                                    {
+                                        var mis = Model.MisRequests[i];
+                                        var misStatus = mis.Status ?? "Pending";
+
+                                        string statusCss = "st-pending";
+                                        string iconCss = "fa-regular fa-clock";
+
+                                        if (misStatus == "In Progress")
+                                        {
+                                            statusCss = "st-progress";
+                                            iconCss = "fa-solid fa-spinner fa-spin-pulse";
+                                        }
+                                        else if (misStatus == "Approved" || misStatus == "Approve")
+                                        {
+                                            statusCss = "st-approved";
+                                            iconCss = "fa-solid fa-check";
+                                        }
+
+                                        <tr>
+                                            <td class="num">@(i + 1)</td>
+                                            <td class="eid">@mis.RequesterEmployeeId</td>
+                                            <td>@mis.Department</td>
+                                            <td><span class="badge-asset-tag">@mis.RequestType</span></td>
+                                            <td>@(string.IsNullOrEmpty(mis.NewHireName) ? "-" : mis.NewHireName)</td>
+                                            <td>@mis.NeededDate.ToString("yyyy-MM-dd")</td>
+                                            <td>
+                                                <span class="st-req @statusCss">
+                                                    <i class="@iconCss"></i> @misStatus
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <form asp-action="UpdateMisStatus" method="post" class="act d-flex gap-2 align-items-center">
+                                                    <input type="hidden" name="id" value="@mis.Id" />
+                                                    <select name="status" class="select-status-custom">
+                                                        <option selected="@(misStatus == "Pending" || misStatus == "New")">Pending</option>
+                                                        <option selected="@(misStatus == "In Progress")">In Progress</option>
+                                                        <option selected="@(misStatus == "Approved" || misStatus == "Approve")">Approved</option>
+                                                    </select>
+                                                    <button type="submit" class="btn-save-purple">Save</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
                                 }
                                 else
                                 {
@@ -1023,12 +1273,12 @@
                             </tbody>
                         </table>
                     </div>
+                </div>
+            </div>
         </div>
-        </div>
-        </div>
-        </div>
+    </div>
 
-<!-- ========================================== -->
+        <!-- ========================================== -->
         <!------------- MODAL NEW ANNOUNCEMENT ----------->
         <!-- ========================================== -->
 
@@ -1113,121 +1363,202 @@
             </form>
         }
 
-    <!-- Bootstrap Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Client-Side Search and Card Filter Logic -->
     <script>
             document.addEventListener("DOMContentLoaded", function () {
-                var cards = document.querySelectorAll(".mc");
-                var rows = document.querySelectorAll(".incident-row");
-                var searchInput = document.getElementById("tableSearchInput");
-                var DONE = ["Resolved", "Closed"];
-                var currentFilter = "all";
+                // 1. Swipeable Offcanvas Sidebar
+                const sidebar = document.getElementById("misSwipeSidebar");
+                const backdrop = document.getElementById("misSidebarBackdrop");
+                const openBtn = document.getElementById("openSidebarBtn");
+                const closeBtn = document.getElementById("closeSidebarBtn");
+                const edgeZone = document.getElementById("misEdgeSwipeZone");
+
+                function openSidebar() {
+                    if (sidebar) sidebar.classList.add("open");
+                    if (backdrop) backdrop.classList.add("show");
+                }
+
+                function closeSidebar() {
+                    if (sidebar) sidebar.classList.remove("open");
+                    if (backdrop) backdrop.classList.remove("show");
+                }
+
+                if (openBtn) {
+                    openBtn.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        openSidebar();
+                    });
+                }
+
+                if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
+                if (backdrop) backdrop.addEventListener("click", closeSidebar);
+
+                document.addEventListener("keydown", function (e) {
+                    if (e.key === "Escape") closeSidebar();
+                });
+
+                let edgeStartX = 0;
+                if (edgeZone) {
+                    edgeZone.addEventListener("touchstart", function (e) {
+                        edgeStartX = e.touches[0].clientX;
+                    }, { passive: true });
+
+                    edgeZone.addEventListener("touchend", function (e) {
+                        if (e.changedTouches[0].clientX - edgeStartX > 50) {
+                            openSidebar();
+                        }
+                    }, { passive: true });
+                }
+
+                if (sidebar) {
+                    let sidebarStartX = 0;
+                    sidebar.addEventListener("touchstart", function (e) {
+                        sidebarStartX = e.touches[0].clientX;
+                    }, { passive: true });
+
+                    sidebar.addEventListener("touchend", function (e) {
+                        if (e.changedTouches[0].clientX - sidebarStartX < -60) {
+                            closeSidebar();
+                        }
+                    }, { passive: true });
+                }
+
+                // 2. MIS Support Cards & Search Filter
+                const cards = document.querySelectorAll(".mc[data-filter]");
+                const rows = document.querySelectorAll(".incident-row");
+                const searchInput = document.getElementById("tableSearchInput");
+                const panelTitle = document.getElementById("panelTitle");
+                const recordCount = document.getElementById("recordCount");
+                const DONE = ["Resolved", "Closed"];
+                let currentFilter = "all";
 
                 function filterTable() {
-                    var query = searchInput.value.toLowerCase();
-                    var shownCount = 0;
+                    const query = searchInput ? searchInput.value.toLowerCase() : "";
+                    let shownCount = 0;
 
                     rows.forEach(function (row) {
-                        var status = row.getAttribute("data-status");
-                        var isUrgent = row.getAttribute("data-urgent") === "true";
-                        var text = row.innerText.toLowerCase();
+                        const status = row.getAttribute("data-status");
+                        const isUrgent = row.getAttribute("data-urgent") === "true";
+                        const text = row.innerText.toLowerCase();
 
-                        // Status filter match
-                        var filterMatch = (currentFilter === "all") ||
+                        const filterMatch = (currentFilter === "all") ||
                             (currentFilter === "urgent" ? (isUrgent && DONE.indexOf(status) === -1) : status === currentFilter);
 
-                        // Search query match
-                        var searchMatch = text.indexOf(query) !== -1;
+                        const searchMatch = text.indexOf(query) !== -1;
 
                         if (filterMatch && searchMatch) {
                             row.style.display = "";
                             shownCount++;
-                            var numCell = row.querySelector(".row-number");
+                            const numCell = row.querySelector(".row-number");
                             if (numCell) numCell.innerText = shownCount;
                         } else {
                             row.style.display = "none";
                         }
                     });
 
-                    document.getElementById("recordCount").innerText = shownCount + " records";
+                    if (recordCount) recordCount.innerText = shownCount + " records";
                 }
 
-                // Card click handler
                 cards.forEach(function (card) {
                     card.addEventListener("click", function () {
                         cards.forEach(c => c.classList.remove("active"));
                         this.classList.add("active");
 
                         currentFilter = this.getAttribute("data-filter");
-                        var title = currentFilter === "all" ? "MIS Support Tickets" :
-                                    currentFilter === "urgent" ? "Urgent Cases" : currentFilter + " Tickets";
-                        document.getElementById("panelTitle").innerText = title;
+                        if (panelTitle) {
+                            panelTitle.innerText = currentFilter === "all"
+                                ? "MIS Support Tickets"
+                                : currentFilter === "urgent"
+                                    ? "Urgent Cases"
+                                    : currentFilter + " Tickets";
+                        }
 
                         filterTable();
+
+                        if (sidebar && sidebar.classList.contains("open")) {
+                            setTimeout(closeSidebar, 160);
+                        }
                     });
                 });
 
-                // Live Search Input handler
                 if (searchInput) {
                     searchInput.addEventListener("keyup", filterTable);
                 }
+
+                // 3. Sync Sidebar Mode Between Tabs
+                const supportPanel = document.getElementById("sidebar-support-panel");
+                const misPanel = document.getElementById("sidebar-mis-panel");
+                const incidentsTab = document.getElementById("incidents-tab");
+                const misTab = document.getElementById("mis-tab");
+
+                function syncSidebarMode() {
+                    const isMisActive = misTab && misTab.classList.contains("active");
+                    if (supportPanel) supportPanel.style.display = isMisActive ? "none" : "block";
+                    if (misPanel) misPanel.style.display = isMisActive ? "block" : "none";
+                }
+
+                if (incidentsTab) incidentsTab.addEventListener("shown.bs.tab", syncSidebarMode);
+                if (misTab) misTab.addEventListener("shown.bs.tab", syncSidebarMode);
+                syncSidebarMode();
+
+                // 4. MIS Request Filter Cards
+                const misFilterBtns = document.querySelectorAll("[data-mis-filter]");
+                misFilterBtns.forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const targetStatus = this.getAttribute("data-mis-filter");
+                        misFilterBtns.forEach(b => b.classList.toggle("active", b === this));
+
+                        const misRows = document.querySelectorAll("#mis-pane table tbody tr");
+                        misRows.forEach(function (row) {
+                            const badge = row.querySelector(".st-req");
+                            if (!badge) return;
+                            const rowStatus = badge.textContent.trim();
+                            const match =
+                                targetStatus === "all" ||
+                                rowStatus === targetStatus ||
+                                (targetStatus === "Pending" && rowStatus === "New") ||
+                                (targetStatus === "Approved" && rowStatus === "Approve");
+
+                            row.style.display = match ? "" : "none";
+                        });
+
+                        if (sidebar && sidebar.classList.contains("open")) {
+                            setTimeout(closeSidebar, 160);
+                        }
+                    });
+                });
+
+                // 5. Restore Active Chat Modal After Reload
+                const activeModalId = sessionStorage.getItem("activeModal");
+                if (activeModalId) {
+                    sessionStorage.removeItem("activeModal");
+                    const modalElement = document.getElementById(activeModalId);
+                    if (modalElement) {
+                        const modal = new bootstrap.Modal(modalElement);
+                        modal.show();
+                    }
+                }
             });
 
-            function markChatAsRead(itemId) {
-                    // 1. Hilangkan badge "New" serta-merta pada paparan UI
-                    const badge = document.getElementById(`unread-badge-${itemId}`);
-                    if (badge) {
-                        badge.style.display = 'none';
-                    }
-
-                    // 2. Hantar request ke Controller untuk kemaskini data di backend
-                    fetch('/AdminDashboard/MarkChatAsRead?id=' + encodeURIComponent(itemId), {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        }
-                    }).catch(error => console.error('Error:', error));
-                }
-
             function sendAdminMessage(event, itemId) {
-                    event.preventDefault(); // Halang page daripada reload secara lalai
+                event.preventDefault();
+                const form = event.target;
+                const formData = new FormData(form);
 
-                    const form = event.target;
-                    const formData = new FormData(form);
-
-                    // Hantar data menggunakan Fetch API (AJAX)
-                    fetch('/AdminDashboard/UpdateIncidentStatus', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(response => {
-                        if (response.ok) {
-                            // Simpan ID modal yang sedang dibuka ke dalam sessionStorage supaya ia boleh dibuka semula selepas reload
-                            sessionStorage.setItem('activeModal', 'chatModal-' + itemId);
-
-                            // Reload halaman untuk paparkan mesej terkini
-                            location.reload();
-                        } else {
-                            alert('Failed to send message.');
-                        }
-                    })
-                    .catch(error => console.error('Error:', error));
-                }
-
-                // Auto-buka semula modal yang sama selepas halaman selesai di-reload
-                document.addEventListener("DOMContentLoaded", function () {
-                    const activeModalId = sessionStorage.getItem('activeModal');
-                    if (activeModalId) {
-                        sessionStorage.removeItem('activeModal'); // Padam semula selepas guna
-                        const modalElement = document.getElementById(activeModalId);
-                        if (modalElement) {
-                            const modal = new bootstrap.Modal(modalElement);
-                            modal.show();
-                        }
+                fetch("/AdminDashboard/UpdateIncidentStatus", {
+                    method: "POST",
+                    body: formData
+                })
+                .then(response => {
+                    if (response.ok) {
+                        sessionStorage.setItem("activeModal", "chatModal-" + itemId);
+                        location.reload();
+                    } else {
+                        alert("Failed to send message.");
                     }
-                });
+                })
+                .catch(error => console.error("Error:", error));
+            }
     </script>
 </body>
 </html>
