@@ -1,20 +1,25 @@
-﻿using ItHelpdesk.Models;
-using ITHelpdesk.Models;
+﻿using ItHelpdesk.Data;
+using ItHelpdesk.Models;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace ItHelpdesk.Controllers
 {
     public class UserPortalController : Controller
     {
-        public IActionResult UserPortal()
+        private readonly HelpdeskDbContext _context;
+
+        public UserPortalController(HelpdeskDbContext context)
         {
-            var latestAnnouncement = DataStore.Announcements
+            _context = context;
+        }
+
+        public async Task<IActionResult> UserPortal()
+        {
+            var latestAnnouncement = await _context.Announcements
                 .Where(a => a.IsActive)
                 .OrderByDescending(a => a.CreatedAt)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync();
 
             if (latestAnnouncement != null)
             {
@@ -28,11 +33,11 @@ namespace ItHelpdesk.Controllers
         }
 
         [HttpPost]
-        public IActionResult SubmitIncident(IncidentReportViewModel model)
+        public async Task<IActionResult> SubmitIncident(IncidentReportViewModel model)
         {
             string currentDate = DateTime.Now.ToString("yyyyMMdd");
-            int todayCount = DataStore.Incidents
-                .Count(i => i.Id != null && i.Id.StartsWith(currentDate));
+            int todayCount = await _context.Incidents
+                .CountAsync(i => i.Id.StartsWith(currentDate));
 
             int nextNumber = todayCount + 1;
             string formattedNumber = nextNumber.ToString("D2");
@@ -44,14 +49,11 @@ namespace ItHelpdesk.Controllers
                 model.Status = "New";
             }
 
-            if (string.IsNullOrWhiteSpace(model.AdminComments))
-            {
-                model.AdminComments = "";
-            }
-
+            model.AdminComments ??= "";
             model.ActionLogs = new List<IncidentActionLog>();
 
-            DataStore.Incidents.Add(model);
+            _context.Incidents.Add(model);
+            await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = $"Success! Support ticket {model.Id} submitted for Employee ID: {model.EmployeeId}.";
 
@@ -59,7 +61,7 @@ namespace ItHelpdesk.Controllers
         }
 
         [HttpPost]
-        public IActionResult SubmitMis(MisRequestViewModel model)
+        public async Task<IActionResult> SubmitMis(MisRequestViewModel model)
         {
             if (ModelState.IsValid)
             {
@@ -68,9 +70,12 @@ namespace ItHelpdesk.Controllers
                     model.Id = "NGK-" + new Random().Next(1000, 9999);
                 }
 
-                DataStore.MisRequests.Add(model);
+                _context.MisRequests.Add(model);
+                await _context.SaveChangesAsync();
+
                 TempData["MisSuccess"] = $"Request logged successfully! Requester ID: {model.RequesterEmployeeId}.";
             }
+
             return RedirectToAction("UserPortal");
         }
     }

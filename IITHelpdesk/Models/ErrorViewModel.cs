@@ -1,4 +1,4 @@
-namespace IITHelpdesk.Models
+namespace IItHelpdesk.Models
 {
     public class ErrorViewModel
     {

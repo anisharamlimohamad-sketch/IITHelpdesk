@@ -1,8 +1,8 @@
-using IITHelpdesk.Models;
+using IItHelpdesk.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
-namespace IITHelpdesk.Controllers
+namespace IItHelpdesk.Controllers
 {
     public class HomeController : Controller
     {

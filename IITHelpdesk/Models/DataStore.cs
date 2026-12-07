@@ -1,8 +1,7 @@
-﻿using ItHelpdesk.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 
-namespace ITHelpdesk.Models
+namespace ItHelpdesk.Models
 {
     public static class DataStore
     {
@@ -20,7 +19,6 @@ namespace ITHelpdesk.Models
                 ProblemDescription = "Battery problem",
                 Status = "New",
                 AdminComments = ""
-
             }
         };
 
@@ -33,10 +31,11 @@ namespace ITHelpdesk.Models
                 Department = "Admin",
                 RequestType = "New Laptop",
                 NewHireName = "Anisha",
-                NeededDate = DateTime.Now.AddDays(5),
+                NeededDate = new DateTime(2026, 12, 10),
                 Status = "Pending"
             }
         };
+
         public static List<Announcement> Announcements { get; set; } = new List<Announcement>();
     }
 }

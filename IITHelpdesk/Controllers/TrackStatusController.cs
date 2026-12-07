@@ -1,28 +1,39 @@
-﻿using ItHelpdesk.Models;
-using ITHelpdesk.Models;
+﻿using ItHelpdesk.Data;
+using ItHelpdesk.Models;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace ItHelpdesk.Controllers
 {
     public class TrackStatusController : Controller
     {
-        public IActionResult TrackStatus(string searchQuery)
-        {
-            ViewData["Query"] = searchQuery;
-            var results = string.IsNullOrEmpty(searchQuery)
-                ? new List<IncidentReportViewModel>()
-                : DataStore.Incidents.Where(i =>
-                    (!string.IsNullOrEmpty(i.EmployeeId) && i.EmployeeId.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) ||
-                    (!string.IsNullOrEmpty(i.AssetName) && i.AssetName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) ||
-                    (!string.IsNullOrEmpty(i.Department) && i.Department.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) ||
-                    (!string.IsNullOrEmpty(i.Section) && i.Section.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)) ||
-                    (!string.IsNullOrEmpty(i.Area) && i.Area.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))
-                  ).ToList();
+        private readonly HelpdeskDbContext _context;
 
-            // Guna path Views/Helpdesk
+        public TrackStatusController(HelpdeskDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> TrackStatus(string? searchQuery, string? searchId, string? id, string? ticketId)
+        {
+            var query = (searchQuery ?? searchId ?? id ?? ticketId)?.Trim();
+            ViewData["Query"] = query;
+
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return View("~/Views/Helpdesk/TrackStatus.cshtml", new List<IncidentReportViewModel>());
+            }
+
+            var results = await _context.Incidents
+                .Include(i => i.ActionLogs)
+                .Where(i =>
+                    i.Id == query ||
+                    (!string.IsNullOrEmpty(i.EmployeeId) && i.EmployeeId.Contains(query)) ||
+                    (!string.IsNullOrEmpty(i.AssetName) && i.AssetName.Contains(query)))
+                .OrderByDescending(i => i.Id)
+                .ToListAsync();
+
             return View("~/Views/Helpdesk/TrackStatus.cshtml", results);
         }
     }
