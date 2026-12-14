@@ -11,18 +11,131 @@
     Layout = null;
 
     var status = Model.Status ?? "New";
+    var statusNorm = status.Trim().ToLowerInvariant();
 
-    bool isSubmittedDone       = (status != "New");
-    bool isAssignedActive      = (status == "Assigned" || status == "Pending");
-    bool isAssignedDone        = (status == "Investigating" || status == "In progress" || status == "In Progress" || status == "Resolved" || status == "Closed");
-    bool isInvestigatingActive = (status == "Investigating" || status == "In progress" || status == "In Progress");
-    bool isInvestigatingDone   = (status == "Resolved" || status == "Closed");
-    bool isResolvedDone        = (status == "Resolved" || status == "Closed");
+    bool isSubmittedDone = (statusNorm != "new");
+    bool isAssignedActive = (statusNorm == "assigned");
+    bool isAssignedDone = (statusNorm == "pending" || statusNorm == "investigating" || statusNorm == "in progress" || statusNorm == "resolved" || statusNorm == "closed");
+    bool isPendingActive = (statusNorm == "pending" || statusNorm == "investigating" || statusNorm == "in progress");
+    bool isPendingDone = (statusNorm == "resolved" || statusNorm == "closed");
+    bool isResolvedDone = (statusNorm == "resolved" || statusNorm == "closed");
 
     string activeTab = Context.Request.Query["tab"].ToString();
     if (string.IsNullOrEmpty(activeTab) || activeTab == "chat")
     {
         activeTab = "details";
+    }
+
+    // Helper untuk dapatkan tarikh/masa status berubah secara selamat
+    // (Sesuaikan nama property jika Model guna nama lain, cth: StatusChangedAt / UpdatedAt / LastUpdated)
+    DateTime? statusChangedAt = null;
+    var candidateDateProps = new[] { "StatusChangedAt", "StatusUpdatedAt", "UpdatedAt", "LastUpdated", "ModifiedAt" };
+    foreach (var propName in candidateDateProps)
+    {
+        var prop = Model.GetType().GetProperty(propName);
+        if (prop != null)
+        {
+            var val = prop.GetValue(Model);
+            if (val is DateTime dt && dt != default)
+            {
+                statusChangedAt = dt;
+                break;
+            }
+            if (val is DateTime?)
+            {
+                var ndt = (DateTime?)val;
+                if (ndt.HasValue && ndt.Value != default)
+                {
+                    statusChangedAt = ndt.Value;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Fallback ke log terakhir jika ada action log
+    if (!statusChangedAt.HasValue && Model.ActionLogs != null && Model.ActionLogs.Any())
+    {
+        statusChangedAt = Model.ActionLogs.OrderByDescending(l => l.Timestamp).First().Timestamp;
+    }
+
+    // Helper untuk dapatkan Submitted Date & Admin Comments jika wujud dalam Model
+    DateTime? submittedAt = null;
+    foreach (var propName in new[] { "CreatedAt", "SubmittedAt", "DateCreated", "CreatedDate" })
+    {
+        var prop = Model.GetType().GetProperty(propName);
+        if (prop != null)
+        {
+            var val = prop.GetValue(Model);
+            if (val is DateTime dt && dt != default) { submittedAt = dt; break; }
+            if (val is DateTime?)
+            {
+                var ndt = (DateTime?)val;
+                if (ndt.HasValue && ndt.Value != default) { submittedAt = ndt.Value; break; }
+            }
+        }
+    }
+
+    string adminComment = null;
+    foreach (var propName in new[] { "AdminComments", "AdminComment", "Remarks", "AdminRemarks" })
+    {
+        var prop = Model.GetType().GetProperty(propName);
+        if (prop != null)
+        {
+            var val = prop.GetValue(Model)?.ToString();
+            if (!string.IsNullOrWhiteSpace(val)) { adminComment = val; break; }
+        }
+    }
+
+    string assignedTo = null;
+    foreach (var propName in new[] { "AssignedTo", "AssignedStaff", "TechnicianName" })
+    {
+        var prop = Model.GetType().GetProperty(propName);
+        if (prop != null)
+        {
+            var val = prop.GetValue(Model)?.ToString();
+            if (!string.IsNullOrWhiteSpace(val)) { assignedTo = val; break; }
+        }
+    }
+    if (string.IsNullOrWhiteSpace(assignedTo) && Model.ActionLogs != null && Model.ActionLogs.Any())
+    {
+        assignedTo = Model.ActionLogs.OrderByDescending(l => l.Timestamp).First().StaffName;
+    }
+
+    // Warna badge status selari dengan Admin Dashboard
+    string badgeBg = "#eef2ff";
+    string badgeText = "#4f46e5";
+    string badgeDot = "#4f46e5";
+
+    switch (statusNorm)
+    {
+        case "new":
+            badgeBg = "#ede9fe";
+            badgeText = "#6d28d9";
+            badgeDot = "#7c3aed";
+            break;
+        case "assigned":
+            badgeBg = "#e0f2fe";
+            badgeText = "#0369a1";
+            badgeDot = "#0284c7";
+            break;
+        case "pending":
+            badgeBg = "#fef3c7";
+            badgeText = "#b45309";
+            badgeDot = "#d97706";
+            break;
+        case "investigating":
+        case "in progress":
+            badgeBg = "#fae8ff";
+            badgeText = "#a21caf";
+            badgeDot = "#c026d3";
+            break;
+        case "resolved":
+        case "closed":
+            badgeBg = "#dcfce7";
+            badgeText = "#15803d";
+            badgeDot = "#16a34a";
+            break;
     }
 }
 
@@ -48,14 +161,14 @@
         /* ----------- VARIABLES & RESET ------------ */
         /* ========================================== */
         :root {
-            --bg:            #f3f4f6;
-            --surface:       #ffffff;
-            --text:          #1e293b;
-            --muted:         #64748b;
-            --border:        #e2e8f0;
-            --primary:       #2563eb;
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #2563eb;
             --primary-hover: #1d4ed8;
-            --sidebar-bg:    #10172a;
+            --sidebar-bg: #10172a;
         }
 
         *, *::before, *::after {
@@ -97,14 +210,14 @@
             margin-bottom: 20px;
         }
 
-        .brand i {
-            width: 32px;
-            height: 32px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            display: grid;
-            place-items: center;
-        }
+            .brand i {
+                width: 32px;
+                height: 32px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 8px;
+                display: grid;
+                place-items: center;
+            }
 
         .sum {
             background: #1e293b;
@@ -114,19 +227,19 @@
             border: 1px solid #334155;
         }
 
-        .sum .id {
-            font-weight: 700;
-            font-size: 1.2rem;
-            color: #ffffff;
-            margin-bottom: 4px;
-        }
+            .sum .id {
+                font-weight: 700;
+                font-size: 1.2rem;
+                color: #ffffff;
+                margin-bottom: 4px;
+            }
 
-        .sum .sub {
-            font-size: 12px;
-            color: #94a3b8;
-            margin-bottom: 10px;
-            line-height: 1.4;
-        }
+            .sum .sub {
+                font-size: 12px;
+                color: #94a3b8;
+                margin-bottom: 10px;
+                line-height: 1.4;
+            }
 
         .pill {
             display: inline-flex;
@@ -139,6 +252,28 @@
             font-size: 11px;
             font-weight: 600;
         }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--badge-bg, #ede9fe);
+            color: var(--badge-text, #6d28d9);
+            line-height: 1.2;
+        }
+
+            .status-badge .dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--badge-dot, #7c3aed);
+                display: inline-block;
+                flex-shrink: 0;
+            }
 
         .label {
             font-size: 10px;
@@ -171,16 +306,16 @@
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .item:hover {
-            background: #1e293b;
-            color: #ffffff;
-        }
+            .item:hover {
+                background: #1e293b;
+                color: #ffffff;
+            }
 
-        .item.active {
-            background: var(--primary);
-            color: #ffffff;
-            font-weight: 600;
-        }
+            .item.active {
+                background: var(--primary);
+                color: #ffffff;
+                font-weight: 600;
+            }
 
         .badge {
             background: #334155;
@@ -246,17 +381,27 @@
             gap: 16px;
         }
 
-        .hero h1 {
-            margin: 0;
-            font-size: 1.8rem;
-            font-weight: 700;
-            line-height: 1.2;
+            .hero h1 {
+                margin: 0;
+                font-size: 1.8rem;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+
+        .hero-status-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
-        .hero .pill {
-            background: #ffffff;
-            color: var(--primary);
-            flex-shrink: 0;
+        .hero-status-time {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.9);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         /* ========================================== */
@@ -271,57 +416,69 @@
             text-align: center;
         }
 
-        .steps li {
-            position: relative;
-            font-size: 12px;
-            color: var(--muted);
-            padding-top: 22px;
-            font-weight: 500;
-        }
+            .steps li {
+                position: relative;
+                font-size: 12px;
+                color: var(--muted);
+                padding-top: 22px;
+                font-weight: 500;
+            }
 
-        .steps li::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #e2e8f0;
-            border: 2px solid #ffffff;
-            z-index: 2;
-        }
+                .steps li::before {
+                    content: "";
+                    position: absolute;
+                    top: 0;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    width: 12px;
+                    height: 12px;
+                    border-radius: 50%;
+                    background: #e2e8f0;
+                    border: 2px solid #ffffff;
+                    z-index: 2;
+                }
 
-        .steps li::after {
-            content: "";
-            position: absolute;
-            top: 5px;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: #e2e8f0;
-            z-index: 1;
-        }
+                .steps li::after {
+                    content: "";
+                    position: absolute;
+                    top: 5px;
+                    left: 0;
+                    width: 100%;
+                    height: 2px;
+                    background: #e2e8f0;
+                    z-index: 1;
+                }
 
-        .steps li:first-child::after {
-            left: 50%;
-            width: 50%;
-        }
+                .steps li:first-child::after {
+                    left: 50%;
+                    width: 50%;
+                }
 
-        .steps li:last-child::after {
-            width: 50%;
-        }
+                .steps li:last-child::after {
+                    width: 50%;
+                }
 
-        .steps li.on {
-            color: var(--text);
-            font-weight: 600;
-        }
+                .steps li.on {
+                    color: var(--text);
+                    font-weight: 600;
+                }
 
-        .steps li.on::before {
-            background: var(--primary);
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
-        }
+                    .steps li.on::before {
+                        background: var(--primary);
+                        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+                    }
+
+                .steps li .step-label {
+                    display: block;
+                }
+
+                .steps li .step-time {
+                    display: block;
+                    font-size: 11px;
+                    font-weight: 400;
+                    color: var(--muted);
+                    margin-top: 3px;
+                }
 
         /* ========================================== */
         /* --------- TICKET INFO & PROBLEM ---------- */
@@ -330,7 +487,7 @@
             display: grid;
             grid-template-columns: 1fr 1.4fr;
             gap: 16px;
-            align-items: stretch;
+            align-items: start;
         }
 
         .facts {
@@ -349,28 +506,34 @@
             padding: 14px;
         }
 
-        .fact .ci {
-            width: 36px;
-            height: 36px;
-            background: rgba(37, 99, 235, 0.1);
-            color: var(--primary);
-            border-radius: 8px;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
+            .fact .ci {
+                width: 36px;
+                height: 36px;
+                background: rgba(37, 99, 235, 0.1);
+                color: var(--primary);
+                border-radius: 8px;
+                display: grid;
+                place-items: center;
+                flex-shrink: 0;
+            }
 
-        .fact small {
-            display: block;
-            color: var(--muted);
-            font-size: 11px;
-            line-height: 1.3;
-        }
+            .fact small {
+                display: block;
+                color: var(--muted);
+                font-size: 11px;
+                line-height: 1.3;
+            }
 
-        .fact strong {
-            font-size: 14px;
-            color: var(--text);
-            line-height: 1.35;
+            .fact strong {
+                font-size: 14px;
+                color: var(--text);
+                line-height: 1.35;
+            }
+
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
         .prob {
@@ -407,10 +570,38 @@
             color: var(--muted);
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
             gap: 8px;
             border-top: 1px solid var(--border);
             padding-top: 12px;
         }
+
+        .status-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .meta-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+            .meta-box small {
+                display: block;
+                font-size: 11px;
+                color: var(--muted);
+                margin-bottom: 4px;
+            }
+
+            .meta-box strong {
+                font-size: 13px;
+                color: var(--text);
+            }
 
         /* ========================================== */
         /* ---------- ACTION LOG & FORM ------------- */
@@ -438,9 +629,9 @@
             margin-bottom: 10px;
         }
 
-        .log-item:last-child {
-            margin-bottom: 0;
-        }
+            .log-item:last-child {
+                margin-bottom: 0;
+            }
 
         .log-meta {
             display: flex;
@@ -487,10 +678,10 @@
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        input:focus, textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
+            input:focus, textarea:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            }
 
         .btn-primary {
             background: var(--primary);
@@ -505,9 +696,9 @@
             transition: background-color 0.2s ease;
         }
 
-        .btn-primary:hover {
-            background: var(--primary-hover);
-        }
+            .btn-primary:hover {
+                background: var(--primary-hover);
+            }
 
         /* ========================================== */
         /* ----------- RESPONSIVE LAYOUT ------------ */
@@ -531,8 +722,18 @@
             }
 
             .tbody,
-            .action-grid {
+            .action-grid,
+            .status-meta-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-status-box {
+                align-items: flex-start;
             }
         }
     </style>
@@ -560,8 +761,8 @@
         <div class="sum">
             <div class="id">#@Model.Id</div>
             <div class="sub">@Model.AssetName · @Model.Category</div>
-            <span class="pill">
-                <i class="fa-solid fa-circle" style="font-size: 5px;"></i>
+            <span class="status-badge" style="--badge-bg:@badgeBg; --badge-text:@badgeText; --badge-dot:@badgeDot;">
+                <span class="dot"></span>
                 <span>@status</span>
             </span>
         </div>
@@ -599,104 +800,193 @@
     <main class="main">
         @if (activeTab == "details")
         {
-    <div class="view">
+            <div class="view">
 
-    <!-- ========================================== -->
-    <!---------------- HERO HEADER ------------------->
-    <!-- ========================================== -->
+                <!-- ========================================== -->
+                <!---------------- HERO HEADER ------------------->
+                <!-- ========================================== -->
 
-    <div class="hero">
-      <div>
-       <h1>#@Model.Id</h1>
-      <div style="font-size: 13px; opacity: 0.9; margin-top: 4px;">
-           Raised by <b>@Model.EmployeeId</b>
-      </div>
-      </div>
-      <span class="pill">@status</span>
-    </div>
-
-    <!-- ========================================== -->
-    <!--------------- STATUS TRACKER ------------------>
-    <!-- ========================================== -->
-
-    <div class="card" style="padding: 14px 20px;">
-     <ol class="steps">
-     <li class="on">Submitted</li>
-     <li class="@(isAssignedActive || isAssignedDone ? "on" : "")">Assigned</li>
-     <li class="@(isInvestigatingActive || isInvestigatingDone ? "on" : "")">Investigating</li>
-     <li class="@(isResolvedDone ? "on" : "")">Resolved</li>
-     </ol>
-    </div>
-
-    <!-- ========================================== -->
-    <!----------- METADATA & PROBLEM BODY ------------>
-    <!-- ========================================== -->
-
-    <div class="tbody">
-
-    <!-- ========================================== -->
-    <!--------------- TICKET DETAILS ----------------->
-    <!-- ========================================== -->
-
-    <div class="facts">
-    <div class="fact">
-    <div class="ci"><i class="fa-solid fa-desktop"></i></div>
-    <div>
-       <small>Asset</small>
-       <strong>@Model.AssetName</strong>
-    </div>
-    </div>
-
-    <div class="fact">
-    <div class="ci"><i class="fa-solid fa-tag"></i></div>
-    <div>
-      <small>Category</small>
-      <strong>@Model.Category</strong>
-   </div>
-   </div>
-
-   <div class="fact">
-   <div class="ci"><i class="fa-solid fa-building"></i></div>
-   <div>
-      <small>Department</small>
-      <strong>@Model.Department</strong>
-   </div>
-   </div>
-
-   <div class="fact">
-   <div class="ci"><i class="fa-solid fa-location-dot"></i></div>
-   <div>
-      <small>Location (section, area)</small>
-      <strong>@Model.Section · @Model.Area</strong>
-   </div>
-   </div>
-   </div>
-
-                    <!-- ========================================== -->
-                    <!------------- PROBLEM DESCRIPTION -------------->
-                    <!-- ========================================== -->
-
-                    <div class="card prob">
-                        <div>
-                            <div class="prob-title">
-                                <i class="fa-solid fa-triangle-exclamation text-warning"></i>
-                                <span>Problem description</span>
-                            </div>
-                            <div class="prob-text">@Model.ProblemDescription</div>
-                        </div>
-
-                        <div class="prob-footer">
-                            <span style="width: 8px; height: 8px; background: @(isAssignedActive || isAssignedDone ? "#2563eb" : "#e0a100"); border-radius: 50%; display: inline-block; flex-shrink: 0;"></span>
-                            @if (isAssignedActive || isAssignedDone)
+                <div class="hero">
+                    <div>
+                        <h1>#@Model.Id</h1>
+                        <div style="font-size: 13px; opacity: 0.92; margin-top: 4px;">
+                            Raised by <b>@Model.EmployeeId</b>
+                            @if (submittedAt.HasValue)
                             {
-                                <span><strong>Assignment status:</strong> Ticket is currently in <b>@status</b> stage.</span>
-                            }
-                            else
-                            {
-                                <span><strong>Waiting for assignment</strong> · Not assigned to a technician yet.</span>
+                                <span> · Submitted @submittedAt.Value.ToString("dd MMM yyyy, hh:mm tt")</span>
                             }
                         </div>
                     </div>
+
+                    <div class="hero-status-box">
+                        <span class="status-badge" style="--badge-bg:@badgeBg; --badge-text:@badgeText; --badge-dot:@badgeDot;">
+                            <span class="dot"></span>
+                            <span>@status</span>
+                        </span>
+                        @if (statusChangedAt.HasValue)
+                        {
+                            <span class="hero-status-time">
+                                <i class="fa-regular fa-clock"></i>
+                                Status updated: @statusChangedAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!--------------- STATUS TRACKER ----------------->
+                <!-- ========================================== -->
+
+                @{
+                    // Fallback jika tiket lama tiada AssignedAt/PendingAt/ResolvedAt tetapi status sekarang adalah status tersebut
+                    DateTime? submittedTime = Model.CreatedAt != default ? Model.CreatedAt : (DateTime?)null;
+                    DateTime? assignedTime = Model.AssignedAt ?? (statusNorm == "assigned" ? Model.StatusChangedAt : (DateTime?)null);
+                    DateTime? pendingTime = Model.PendingAt ?? (statusNorm == "pending" ? Model.StatusChangedAt : (DateTime?)null);
+                    DateTime? resolvedTime = Model.ResolvedAt ?? ((statusNorm == "resolved" || statusNorm == "closed") ? Model.StatusChangedAt : (DateTime?)null);
+                }
+
+                <div class="card" style="padding: 16px 20px;">
+                    <ol class="steps">
+                        <li class="on">
+                            <span class="step-label">Submitted</span>
+                            <span class="step-time">
+                                @(submittedTime.HasValue ? submittedTime.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                            </span>
+                        </li>
+                        <li class="@(isAssignedActive || isAssignedDone ? "on" : "")">
+                            <span class="step-label">Assigned</span>
+                            <span class="step-time">
+                                @(assignedTime.HasValue ? assignedTime.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                            </span>
+                        </li>
+                        <li class="@(isPendingActive || isPendingDone ? "on" : "")">
+                            <span class="step-label">Pending</span>
+                            <span class="step-time">
+                                @(pendingTime.HasValue ? pendingTime.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                            </span>
+                        </li>
+                        <li class="@(isResolvedDone ? "on" : "")">
+                            <span class="step-label">Resolved</span>
+                            <span class="step-time">
+                                @(resolvedTime.HasValue ? resolvedTime.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                            </span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- ========================================== -->
+                <!----------- METADATA & PROBLEM BODY ------------>
+                <!-- ========================================== -->
+
+                <div class="tbody">
+
+                    <!-- ========================================== -->
+                    <!--------------- TICKET DETAILS ----------------->
+                    <!-- ========================================== -->
+
+                    <div class="facts">
+                        <div class="fact">
+                            <div class="ci"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <small>Ticket &amp; Reporter</small>
+                                <strong>#@Model.Id · @Model.EmployeeId</strong>
+                            </div>
+                        </div>
+
+                        <div class="fact">
+                            <div class="ci"><i class="fa-solid fa-desktop"></i></div>
+                            <div>
+                                <small>Asset</small>
+                                <strong>@(string.IsNullOrWhiteSpace(Model.AssetName) ? "-" : Model.AssetName)</strong>
+                            </div>
+                        </div>
+
+                        <div class="fact">
+                            <div class="ci"><i class="fa-solid fa-tag"></i></div>
+                            <div>
+                                <small>Category</small>
+                                <strong>@(string.IsNullOrWhiteSpace(Model.Category) ? "-" : Model.Category)</strong>
+                            </div>
+                        </div>
+
+                        <div class="fact">
+                            <div class="ci"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <small>Location</small>
+                                <strong>
+                                    @{
+                                        var locParts = new[] { Model.Department, Model.Section, Model.Area }
+                                            .Where(s => !string.IsNullOrWhiteSpace(s))
+                                            .ToList();
+                                    }
+                                    @(locParts.Any() ? string.Join(" · ", locParts) : "-")
+                                </strong>
+                                @if (!string.IsNullOrWhiteSpace(Model.UserCategory))
+                                {
+                                    <div style="margin-top: 6px;">
+                                        <span style="display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:600; background:#e0f2fe; color:#0369a1;">
+                                            <i class="fa-solid @(string.Equals(Model.UserCategory, "Production", StringComparison.OrdinalIgnoreCase) ? "fa-industry" : "fa-user-tie")" style="font-size:10px;"></i>
+                                            <span>@Model.UserCategory</span>
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!------- PROBLEM DESCRIPTION & ADMIN COMMENT ------>
+                    <!-- ========================================== -->
+
+                    <div class="right-col">
+                        <div class="card prob">
+                            <div>
+                                <div class="prob-title">
+                                    <i class="fa-solid fa-triangle-exclamation text-warning"></i>
+                                    <span>Problem description</span>
+                                </div>
+                                <div class="prob-text">@Model.ProblemDescription</div>
+                            </div>
+
+                            <div class="prob-footer">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="width: 8px; height: 8px; background: @badgeDot; border-radius: 50%; display: inline-block; flex-shrink: 0;"></span>
+                                    @if (!string.IsNullOrWhiteSpace(assignedTo))
+                                    {
+                                        <span><strong>Assigned to:</strong> <b>@assignedTo</b> · Stage: <b>@status</b></span>
+                                    }
+                                    else if (isAssignedActive || isAssignedDone)
+                                    {
+                                        <span><strong>Assignment status:</strong> Ticket is currently in <b>@status</b> stage.</span>
+                                    }
+                                    else
+                                    {
+                                        <span><strong>Waiting for assignment</strong> · Not assigned to a MIS Staff yet.</span>
+                                    }
+                                </div>
+
+                                @if (statusChangedAt.HasValue)
+                                {
+                                    <span>
+                                        <i class="fa-regular fa-calendar-check me-1"></i>
+                                        Last status change: <strong>@statusChangedAt.Value.ToString("dd/MM/yyyy HH:mm")</strong>
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="prob-title" style="margin-bottom: 8px;">
+                                <i class="fa-solid fa-comment-dots text-primary"></i>
+                                <span>Admin comments</span>
+                            </div>
+
+                            <div class="meta-box">
+                                <strong>@(string.IsNullOrWhiteSpace(adminComment) ? "No comment" : adminComment)</strong>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         }

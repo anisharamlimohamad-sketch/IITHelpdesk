@@ -36,19 +36,19 @@ namespace ItHelpdesk.Controllers
         public async Task<IActionResult> SubmitIncident(IncidentReportViewModel model)
         {
             string currentDate = DateTime.Now.ToString("yyyyMMdd");
-            int todayCount = await _context.Incidents
-                .CountAsync(i => i.Id.StartsWith(currentDate));
+            var lastTicket = await _context.Incidents
+                .Where(i => i.Id.StartsWith(currentDate + "-"))
+                .OrderByDescending(i => i.Id)
+                .FirstOrDefaultAsync();
 
-            int nextNumber = todayCount + 1;
-            string formattedNumber = nextNumber.ToString("D2");
-
-            model.Id = $"{currentDate}-{formattedNumber}";
-
-            if (string.IsNullOrWhiteSpace(model.Status))
+            int nextNumber = 1;
+            if (lastTicket != null && int.TryParse(lastTicket.Id.Split('-').Last(), out int lastNum))
             {
-                model.Status = "New";
+                nextNumber = lastNum + 1;
             }
 
+            model.Id = $"{currentDate}-{nextNumber:D2}";
+            model.Status = string.IsNullOrWhiteSpace(model.Status) ? "New" : model.Status;
             model.AdminComments ??= "";
             model.ActionLogs = new List<IncidentActionLog>();
 
@@ -56,7 +56,6 @@ namespace ItHelpdesk.Controllers
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = $"Success! Support ticket {model.Id} submitted for Employee ID: {model.EmployeeId}.";
-
             return RedirectToAction("UserPortal");
         }
 

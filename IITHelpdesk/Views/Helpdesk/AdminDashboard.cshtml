@@ -6,17 +6,62 @@
     ViewData["Title"] = "Admin Dashboard";
     Layout = null;
 
-    bool IsUrgent(string c) => c == "SATO Case" || c == "VIP Case";
-    bool IsDone(string s) => s == "Resolved" || s == "Closed";
+    int GetStatusRank(string? st) => st switch
+    {
+        "New" => 0,
+        "Assigned" => 1,
+        "Pending" => 2,
+        "Investigating" => 2,
+        "Resolved" => 3,
+        "Closed" => 4,
+        _ => 0
+    };
+
+    int GetPriorityTier(ItHelpdesk.Models.IncidentReportViewModel item)
+    {
+        string cat = (item.UserCategory ?? "").Trim();
+        string st = (item.Status ?? "New").Trim();
+
+        bool isProd = string.Equals(cat, "Production", StringComparison.OrdinalIgnoreCase);
+
+        if (st.Equals("New", StringComparison.OrdinalIgnoreCase))
+            return isProd ? 0 : 2;
+
+        if (st.Equals("Assigned", StringComparison.OrdinalIgnoreCase))
+            return isProd ? 1 : 4;
+
+        if (st.Equals("Pending", StringComparison.OrdinalIgnoreCase) ||
+            st.Equals("Investigating", StringComparison.OrdinalIgnoreCase))
+            return isProd ? 3 : 5;
+
+        if (st.Equals("Resolved", StringComparison.OrdinalIgnoreCase))
+            return 6;
+
+        if (st.Equals("Closed", StringComparison.OrdinalIgnoreCase))
+            return 7;
+
+        return isProd ? 1 : 4;
+    }
+
+    bool IsActiveProductionPriority(ItHelpdesk.Models.IncidentReportViewModel item)
+    {
+        bool isProd = string.Equals((item.UserCategory ?? "").Trim(), "Production", StringComparison.OrdinalIgnoreCase);
+        string st = (item.Status ?? "New").Trim();
+
+        return isProd && (
+            st.Equals("New", StringComparison.OrdinalIgnoreCase) ||
+            st.Equals("Assigned", StringComparison.OrdinalIgnoreCase) ||
+            st.Equals("Pending", StringComparison.OrdinalIgnoreCase) ||
+            st.Equals("Investigating", StringComparison.OrdinalIgnoreCase)
+        );
+    }
 
     var sortedIncidents = Model.Incidents != null
-        ? Model.Incidents.OrderByDescending(i => IsUrgent(i.Category ?? ""))
-                         .ThenByDescending(i => (i.Status ?? "New") == "New")
-                         .ThenByDescending(i => i.Id)
-                         .ToList()
+        ? Model.Incidents
+            .OrderBy(i => GetPriorityTier(i))
+            .ThenByDescending(i => i.Id)
+            .ToList()
         : new List<ItHelpdesk.Models.IncidentReportViewModel>();
-
-    var urgentOpen = sortedIncidents.Count(i => IsUrgent(i.Category ?? "") && !IsDone(i.Status ?? "New"));
 
     var statusMap = new Dictionary<string, (string Css, string Icon)>
     {
@@ -599,8 +644,8 @@
                 }
 
                 .loc-meta div:last-child {
-                    color: var(--muted);
-                    font-size: 11px;
+                font-size: 12px;
+                line-height: 1.3;
                 }
 
             /* Custom Badges */
@@ -710,6 +755,73 @@
                 .dashboard-grid {
                     grid-template-columns: 1fr;
                 }
+            }
+
+            tr.row-production-priority > td {
+                background-color: #fff8f6 !important;
+                border-top: 1px solid #fed7aa;
+                border-bottom: 1px solid #fed7aa;
+            }
+
+            tr.row-production-priority > td:first-child {
+                border-left: 4px solid #f97316;
+            }
+
+            tr.row-production-priority:hover > td {
+                background-color: #ffedd5 !important;
+            }
+
+            .ticket-age-pill {
+                font-size: 10px;
+                font-weight: 600;
+                padding: 1px 7px;
+                border-radius: 999px;
+                background-color: #f1f5f9;
+                color: #475569;
+                border: 1px solid #cbd5e1;
+            }
+
+            .save-action-btn {
+                transition: all 0.15s ease;
+            }
+
+                .save-action-btn.is-dirty {
+                    background-color: var(--bs-primary);
+                    color: #fff;
+                    border-color: var(--bs-primary);
+                    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.18);
+                    font-weight: 600;
+                }
+
+            .user-cat-badge {
+                display: inline-flex;
+                align-items: center;
+                font-size: 11px;
+                font-weight: 600;
+                line-height: 1.2;
+                padding: 3px 9px;
+                border-radius: 999px;
+                letter-spacing: 0.2px;
+            }
+
+            .user-cat-production {
+                background-color: #fef3c7;
+                color: #92400e;
+                border: 1px solid #f59e0b;
+            }
+
+            .user-cat-officer {
+                background-color: #e0f2fe;
+                color: #075985;
+                border: 1px solid #38bdf8;
+            }
+
+            .save-action-btn.is-dirty {
+                background-color: var(--bs-primary);
+                color: #fff;
+                border-color: var(--bs-primary);
+                box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.18);
+                font-weight: 600;
             }
 
             /* Kelas untuk mengecilkan butang Chat History dan badge New */
@@ -895,11 +1007,6 @@
                         <div><b>@cloCount</b><small>Closed</small></div>
                         <div class="ic"><i class="fa-solid fa-lock"></i></div>
                     </button>
-
-                    <button type="button" class="mc c-urg" data-filter="urgent">
-                        <div><b>@urgentOpen</b><small>Urgent open</small></div>
-                        <div class="ic"><i class="fa-solid fa-bolt"></i></div>
-                    </button>
                 </div>
 
                 <div class="sidebar-status-box">
@@ -918,10 +1025,6 @@
                     </div>
 
                     <div class="status-row">
-                        <span class="dot-label"><span class="dot" style="background: var(--new);"></span> New</span>
-                        <div><span class="me-3">@newCount</span><span class="text-muted">@GetPct(newCount)%</span></div>
-                    </div>
-                    <div class="status-row">
                         <span class="dot-label"><span class="dot" style="background: var(--pen);"></span> Pending</span>
                         <div><span class="me-3">@penCount</span><span class="text-muted">@GetPct(penCount)%</span></div>
                     </div>
@@ -930,16 +1033,8 @@
                         <div><span class="me-3">@asgCount</span><span class="text-muted">@GetPct(asgCount)%</span></div>
                     </div>
                     <div class="status-row">
-                        <span class="dot-label"><span class="dot" style="background: var(--inv);"></span> Investigating</span>
-                        <div><span class="me-3">@invCount</span><span class="text-muted">@GetPct(invCount)%</span></div>
-                    </div>
-                    <div class="status-row">
                         <span class="dot-label"><span class="dot" style="background: var(--res);"></span> Resolved</span>
                         <div><span class="me-3">@resCount</span><span class="text-muted">@GetPct(resCount)%</span></div>
-                    </div>
-                    <div class="status-row mb-0">
-                        <span class="dot-label"><span class="dot" style="background: var(--clo);"></span> Closed</span>
-                        <div><span class="me-3">@cloCount</span><span class="text-muted">@GetPct(cloCount)%</span></div>
                     </div>
                 </div>
             </div>
@@ -1057,135 +1152,227 @@
             <!-- ========================================== -->
 
             <div class="tab-pane fade show active" id="incidents-pane" role="tabpanel">
-            <div class="main-panel-card">
-            <div class="panel-header">
-            <div class="panel-title-group">
-              <span class="dot" style="width:10px; height:10px; background:var(--ink); border-radius:50%;"></span>
-               <h3 id="panelTitle">MIS Support Tickets</h3>
-              <span class="badge-pill-soft" id="recordCount">@sortedIncidents.Count records</span>
-              @if (urgentOpen > 0)
-              {
-               <span class="badge-pill-urg"><i class="fa-solid fa-bolt me-1"></i>@urgentOpen urgent open</span>
-              }
-            </div>
-
-               <div class="search-box">
-                 <i class="fa-solid fa-magnifying-glass"></i>
-               <input type="text" id="tableSearchInput" placeholder="Search ID, asset, problem..." />
-               </div>
-            </div>
-
-               <div class="table-wrap">
-               <table class="tbl">
-                    <thead>
-                       <tr>
-                         <th style="width: 30px;">#</th>
-                         <th>Ticket</th>
-                         <th>Category</th>
-                         <th>Location</th>
-                         <th>Problem</th>
-                         <th>Status</th>
-                         <th>Admin comments</th>
-                         <th>Action</th>
-                       </tr>
-                    </thead>
-
-               <tbody>
-               @if (sortedIncidents.Any())
-               {
-               for (int i = 0; i < sortedIncidents.Count; i++)
-               {
-                    var item = sortedIncidents[i];
-                    var status = item.Status ?? "New";
-                    var category = item.Category ?? "General";
-                    var urgent = IsUrgent(category);
-                    var rowClass = category == "SATO Case" ? "urgent-sato" : category == "VIP Case" ? "urgent-vip" : "";
-                    var sm = statusMap.TryGetValue(status, out var found) ? found : statusMap["Pending"];
-
-                    <tr class="incident-row @rowClass" data-status="@status" data-urgent="@(urgent ? "true" : "false")"
-                        style="cursor: pointer;"
-                        onclick="if(event.target.closest('a, button, input, select, form, .modal')) return; location.href='@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })'">
-                        <td class="row-number text-muted">@(i + 1)</td>
-
-                        <td>
-                        <div class="ticket-meta">
-                          <b class="text-primary">@item.Id</b>
-                          <small class="text-muted d-block">@item.EmployeeId · @item.AssetName</small>
+                <div class="main-panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <span class="dot" style="width:10px; height:10px; background:var(--ink); border-radius:50%;"></span>
+                            <h3 id="panelTitle">MIS Support Tickets</h3>
+                            <span class="badge-pill-soft" id="recordCount">@sortedIncidents.Count records</span>
                         </div>
-                        </td>
 
-                        <td>
-                        @if (category == "SATO Case")
-                        {
-                         <span class="case-tag case-sato"><i class="fa-solid fa-bolt"></i> SATO Case <em>URGENT</em></span>
-                        }
-                        else if (category == "VIP Case")
-                        {
-                         <span class="case-tag case-vip"><i class="fa-solid fa-crown"></i> VIP Case <em>URGENT</em></span>
-                        }
-                        else
-                        {
-                         <span class="asset-badge">@category</span>
-                        }
-                        </td>
-
-                        <td>
-                        <div class="loc-meta">
-                        <div>@item.Department</div>
-                        <div>@item.Section · @item.Area</div>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="tableSearchInput" placeholder="Search ID, employee, asset, location, problem..." />
                         </div>
-                        </td>
+                    </div>
 
-                        <td style="max-width: 180px;">@item.ProblemDescription</td>
+                    <div class="table-wrap">
+                        <table class="tbl align-middle">
+                            <thead>
+                                <tr>
+                                    <th style="width: 36px;">#</th>
+                                    <th>Ticket &amp; Reporter</th>
+                                    <th>Category</th>
+                                    <th>Location</th>
+                                    <th>Problem</th>
+                                    <th>Status</th>
+                                    <th>Admin Comments</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
 
-                        <td>
-                           <span class="st-pill st-@(sm.Css)">@status</span>
-                        </td>
+                            <tbody>
+                                @if (sortedIncidents.Any())
+                                {
+                                    for (int i = 0; i < sortedIncidents.Count; i++)
+                                    {
+                                        var item = sortedIncidents[i];
+                                        var status = string.IsNullOrWhiteSpace(item.Status) ? "New" : item.Status;
+                                        var issueCategory = string.IsNullOrWhiteSpace(item.Category) ? "General" : item.Category;
+                                        var userCategory = item.UserCategory?.Trim() ?? "";
+                                        var sm = statusMap.TryGetValue(status, out var found) ? found : statusMap["Pending"];
 
-                        <td>
-                           @if (string.IsNullOrWhiteSpace(item.AdminComments))
-                           {
-                            <span class="text-muted small fs-7">No comment</span>
-                           }
-                           else
-                           {
-                            <span class="small"><strong>Admin:</strong> @item.AdminComments</span>
-                           }
-                        </td>
+                                        // Semak sama ada kes Production ini masih aktif (bukan Resolved / Closed)
+                                        bool isProdPriority = string.Equals(userCategory, "Production", StringComparison.OrdinalIgnoreCase)
+                                            && !string.Equals(status, "Resolved", StringComparison.OrdinalIgnoreCase)
+                                            && !string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase);
 
-                        <td>
-                        <form asp-action="UpdateIncidentStatus" method="post" class="d-flex align-items-center gap-2 flex-nowrap">
-                           <input type="hidden" name="id" value="@item.Id" />
-                           <select name="status" class="select-status-custom">
-                                <option selected="@(status == "New")">New</option>
-                                <option selected="@(status == "Assigned")">Assigned</option>
-                                <option selected="@(status == "Pending")">Pending</option>
-                                <option selected="@(status == "Investigating")">Investigating</option>
-                                <option selected="@(status == "Resolved")">Resolved</option>
-                                <option selected="@(status == "Closed")">Closed</option>
-                           </select>
-                           <input type="text" name="comments" placeholder="Add note..." class="input-note-custom" />
-                           <button type="submit" class="btn btn-sm btn-primary py-1 px-2 text-nowrap">Save</button>
-                           <a href="@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })"
-                                 class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-1 shadow-sm text-nowrap"
-                                 style="font-size: 11px; border-radius: 20px; padding: 5px 14px;">
-                                 <i class="fa-solid fa-eye"></i> View Details
-                           </a>
-                        </form>
-                        </td>
-                    </tr>
-               }
-               }
-               else
-               {
-                    <tr>
-                      <td colspan="8" class="text-center py-4 text-muted">No incident reports found.</td>
-                    </tr>
-               }
-               </tbody>
-               </table>
-               </div>
-            </div>
+                                        // Parse date from Ticket ID (format: yyyyMMdd-xx)
+                                        string formattedDate = "";
+                                        string ageBadge = "";
+                                        if (!string.IsNullOrEmpty(item.Id) && item.Id.Length >= 8 &&
+                                            DateTime.TryParseExact(item.Id.Substring(0, 8), "yyyyMMdd",
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            System.Globalization.DateTimeStyles.None, out var ticketDate))
+                                        {
+                                            formattedDate = ticketDate.ToString("dd MMM yyyy");
+                                            var daysAgo = (DateTime.Today - ticketDate.Date).Days;
+                                            ageBadge = daysAgo == 0 ? "Today" : (daysAgo == 1 ? "Yesterday" : $"{daysAgo}d ago");
+                                        }
+
+                                        <tr class="incident-row @(isProdPriority ? "row-production-priority" : "")"
+                                            data-status="@status"
+                                            style="cursor: pointer;"
+                                            onclick="if(event.target.closest('a, button, input, select, form, .modal')) return; location.href='@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })'">
+                                            <td class="row-number text-muted">@(i + 1)</td>
+
+                                            <td>
+                                                <div class="ticket-meta">
+                                                    <div>
+                                                        <b class="text-primary">@item.Id</b>
+                                                    </div>
+
+                                                    <small class="text-muted d-block mt-1">
+                                                        <span>@item.AssetName</span>
+                                                    </small>
+
+                                                    @if (item.StatusChangedAt != default)
+                                                    {
+                                                        <small class="d-block mt-1 text-secondary timestamp-updated"
+                                                               data-timestamp="@item.StatusChangedAt.ToString("o")"
+                                                               title="Submitted: @item.StatusChangedAt.ToString("dd MMM yyyy, hh:mm tt")">
+                                                            <i class="fa-regular fa-clock me-1"></i>Submitted @item.StatusChangedAt.ToString("hh:mm tt")
+                                                        </small>
+                                                    }
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <span class="asset-badge">@issueCategory</span>
+                                            </td>
+
+                                            <td>
+                                                <div class="loc-meta d-flex flex-column align-items-start gap-1">
+                                                    <span class="fw-medium">@item.Department</span>
+                                                    @if (string.Equals(userCategory, "Production", StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        <span class="user-cat-badge user-cat-production">
+                                                            <i class="fa-solid fa-industry me-1"></i>Production
+                                                        </span>
+                                                    }
+                                                    else if (string.Equals(userCategory, "Officer", StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        <span class="user-cat-badge user-cat-officer">
+                                                            <i class="fa-solid fa-user-tie me-1"></i>Officer
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+
+                                            <td style="max-width: 220px;">
+                                                <div class="text-break">@item.ProblemDescription</div>
+                                            </td>
+
+                                            <td>
+                                                <span class="st-pill st-@(sm.Css)">@status</span>
+                                            </td>
+
+                                            <td style="max-width: 190px;">
+                                                @if (string.IsNullOrWhiteSpace(item.AdminComments))
+                                                {
+                                                    <span class="text-muted small">No comment</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="small text-break"><strong>Admin:</strong> @item.AdminComments</span>
+                                                }
+                                            </td>
+
+                                            @{
+                                                var currentRank = GetStatusRank(status);
+                                                var isClosed = string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase);
+                                                var assignedValue = item.AssignedTo ?? "";
+                                            }
+
+                                            <td>
+                                                <form asp-action="UpdateIncidentStatus"
+                                                      method="post"
+                                                      class="d-flex align-items-center gap-2 flex-nowrap action-update-form"
+                                                      data-initial-status="@status"
+                                                      data-initial-comments="@(item.AdminComments ?? "")"
+                                                      data-initial-assigned="@assignedValue">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.Id" />
+
+                                                    <select name="status"
+                                                            class="select-status-custom status-select"
+                                                            style="min-width: 122px;"
+                                                            disabled="@(isClosed ? "disabled" : null)">
+                                                        @if (string.Equals(status, "New", StringComparison.OrdinalIgnoreCase))
+                                                        {
+                                                            <option value="New" selected>New</option>
+                                                        }
+                                                        @if (string.Equals(status, "Investigating", StringComparison.OrdinalIgnoreCase))
+                                                        {
+                                                            <option value="Investigating" selected>Investigating</option>
+                                                        }
+
+                                                        <option value="Assigned"
+                                                                selected="@(string.Equals(status, "Assigned", StringComparison.OrdinalIgnoreCase))"
+                                                                disabled="@(currentRank > 1 ? "disabled" : null)">
+                                                            Assigned
+                                                        </option>
+
+                                                        <option value="Pending"
+                                                                selected="@(string.Equals(status, "Pending", StringComparison.OrdinalIgnoreCase))"
+                                                                disabled="@(currentRank > 2 ? "disabled" : null)">
+                                                            Pending
+                                                        </option>
+
+                                                        <option value="Resolved"
+                                                                selected="@(string.Equals(status, "Resolved", StringComparison.OrdinalIgnoreCase))"
+                                                                disabled="@(currentRank > 3 ? "disabled" : null)">
+                                                            Resolved
+                                                        </option>
+
+                                                        @if (isClosed)
+                                                        {
+                                                            <option value="Closed" selected disabled>Closed (Auto)</option>
+                                                        }
+                                                    </select>
+
+                                                    <input type="text"
+                                                           name="assignedTo"
+                                                           value="@assignedValue"
+                                                           placeholder="Assigned to..."
+                                                           class="input-note-custom assigned-input"
+                                                           style="min-width: 130px;"
+                                                           disabled="@(isClosed ? "disabled" : null)" />
+
+                                                    <input type="text"
+                                                           name="comments"
+                                                           value="@item.AdminComments"
+                                                           placeholder="Add note..."
+                                                           class="input-note-custom note-input"
+                                                           style="min-width: 120px;"
+                                                           disabled="@(isClosed ? "disabled" : null)" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-primary py-1 px-2 text-nowrap save-action-btn"
+                                                            disabled="@(isClosed ? "disabled" : null)">
+                                                        Save
+                                                    </button>
+
+                                                    <a href="@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })"
+                                                       class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-1 shadow-sm text-nowrap"
+                                                       style="font-size: 11px; border-radius: 20px; padding: 5px 12px;">
+                                                        <i class="fa-solid fa-eye"></i> Details
+                                                    </a>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="8" class="text-center py-4 text-muted">No support tickets found.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             <!-- ========================================== -->
@@ -1365,191 +1552,274 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                // 1. Swipeable Offcanvas Sidebar
-                const sidebar = document.getElementById("misSwipeSidebar");
-                const backdrop = document.getElementById("misSidebarBackdrop");
-                const openBtn = document.getElementById("openSidebarBtn");
-                const closeBtn = document.getElementById("closeSidebarBtn");
-                const edgeZone = document.getElementById("misEdgeSwipeZone");
+        document.addEventListener("DOMContentLoaded", function () {
+            // 1. Sidebar Drawer Controls
+            const sidebar = document.getElementById("misSwipeSidebar");
+            const backdrop = document.getElementById("misSidebarBackdrop");
+            const openBtn = document.getElementById("openSidebarBtn");
+            const closeBtn = document.getElementById("closeSidebarBtn");
+            const edgeZone = document.getElementById("misEdgeSwipeZone");
 
-                function openSidebar() {
-                    if (sidebar) sidebar.classList.add("open");
-                    if (backdrop) backdrop.classList.add("show");
-                }
+            function openSidebar() {
+                if (sidebar) sidebar.classList.add("open");
+                if (backdrop) backdrop.classList.add("show");
+            }
 
-                function closeSidebar() {
-                    if (sidebar) sidebar.classList.remove("open");
-                    if (backdrop) backdrop.classList.remove("show");
-                }
+            function closeSidebar() {
+                if (sidebar) sidebar.classList.remove("open");
+                if (backdrop) backdrop.classList.remove("show");
+            }
 
-                if (openBtn) {
-                    openBtn.addEventListener("click", function (e) {
-                        e.preventDefault();
-                        openSidebar();
-                    });
-                }
-
-                if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
-                if (backdrop) backdrop.addEventListener("click", closeSidebar);
-
-                document.addEventListener("keydown", function (e) {
-                    if (e.key === "Escape") closeSidebar();
+            if (openBtn) {
+                openBtn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    openSidebar();
                 });
+            }
 
-                let edgeStartX = 0;
-                if (edgeZone) {
-                    edgeZone.addEventListener("touchstart", function (e) {
-                        edgeStartX = e.touches[0].clientX;
-                    }, { passive: true });
+            if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
+            if (backdrop) backdrop.addEventListener("click", closeSidebar);
 
-                    edgeZone.addEventListener("touchend", function (e) {
-                        if (e.changedTouches[0].clientX - edgeStartX > 50) {
-                            openSidebar();
-                        }
-                    }, { passive: true });
-                }
-
-                if (sidebar) {
-                    let sidebarStartX = 0;
-                    sidebar.addEventListener("touchstart", function (e) {
-                        sidebarStartX = e.touches[0].clientX;
-                    }, { passive: true });
-
-                    sidebar.addEventListener("touchend", function (e) {
-                        if (e.changedTouches[0].clientX - sidebarStartX < -60) {
-                            closeSidebar();
-                        }
-                    }, { passive: true });
-                }
-
-                // 2. MIS Support Cards & Search Filter
-                const cards = document.querySelectorAll(".mc[data-filter]");
-                const rows = document.querySelectorAll(".incident-row");
-                const searchInput = document.getElementById("tableSearchInput");
-                const panelTitle = document.getElementById("panelTitle");
-                const recordCount = document.getElementById("recordCount");
-                const DONE = ["Resolved", "Closed"];
-                let currentFilter = "all";
-
-                function filterTable() {
-                    const query = searchInput ? searchInput.value.toLowerCase() : "";
-                    let shownCount = 0;
-
-                    rows.forEach(function (row) {
-                        const status = row.getAttribute("data-status");
-                        const isUrgent = row.getAttribute("data-urgent") === "true";
-                        const text = row.innerText.toLowerCase();
-
-                        const filterMatch = (currentFilter === "all") ||
-                            (currentFilter === "urgent" ? (isUrgent && DONE.indexOf(status) === -1) : status === currentFilter);
-
-                        const searchMatch = text.indexOf(query) !== -1;
-
-                        if (filterMatch && searchMatch) {
-                            row.style.display = "";
-                            shownCount++;
-                            const numCell = row.querySelector(".row-number");
-                            if (numCell) numCell.innerText = shownCount;
-                        } else {
-                            row.style.display = "none";
-                        }
-                    });
-
-                    if (recordCount) recordCount.innerText = shownCount + " records";
-                }
-
-                cards.forEach(function (card) {
-                    card.addEventListener("click", function () {
-                        cards.forEach(c => c.classList.remove("active"));
-                        this.classList.add("active");
-
-                        currentFilter = this.getAttribute("data-filter");
-                        if (panelTitle) {
-                            panelTitle.innerText = currentFilter === "all"
-                                ? "MIS Support Tickets"
-                                : currentFilter === "urgent"
-                                    ? "Urgent Cases"
-                                    : currentFilter + " Tickets";
-                        }
-
-                        filterTable();
-
-                        if (sidebar && sidebar.classList.contains("open")) {
-                            setTimeout(closeSidebar, 160);
-                        }
-                    });
-                });
-
-                if (searchInput) {
-                    searchInput.addEventListener("keyup", filterTable);
-                }
-
-                // 3. Sync Sidebar Mode Between Tabs
-                const supportPanel = document.getElementById("sidebar-support-panel");
-                const misPanel = document.getElementById("sidebar-mis-panel");
-                const incidentsTab = document.getElementById("incidents-tab");
-                const misTab = document.getElementById("mis-tab");
-
-                function syncSidebarMode() {
-                    const isMisActive = misTab && misTab.classList.contains("active");
-                    if (supportPanel) supportPanel.style.display = isMisActive ? "none" : "block";
-                    if (misPanel) misPanel.style.display = isMisActive ? "block" : "none";
-                }
-
-                if (incidentsTab) incidentsTab.addEventListener("shown.bs.tab", syncSidebarMode);
-                if (misTab) misTab.addEventListener("shown.bs.tab", syncSidebarMode);
-                syncSidebarMode();
-
-                // 4. MIS Request Filter Cards
-                const misFilterBtns = document.querySelectorAll("[data-mis-filter]");
-                misFilterBtns.forEach(function (btn) {
-                    btn.addEventListener("click", function () {
-                        const targetStatus = this.getAttribute("data-mis-filter");
-                        misFilterBtns.forEach(b => b.classList.toggle("active", b === this));
-
-                        const misRows = document.querySelectorAll("#mis-pane table tbody tr");
-                        misRows.forEach(function (row) {
-                            const badge = row.querySelector(".st-req");
-                            if (!badge) return;
-                            const rowStatus = badge.textContent.trim();
-                            const match =
-                                targetStatus === "all" ||
-                                rowStatus === targetStatus ||
-                                (targetStatus === "Pending" && rowStatus === "New") ||
-                                (targetStatus === "Approved" && rowStatus === "Approve");
-
-                            row.style.display = match ? "" : "none";
-                        });
-
-                        if (sidebar && sidebar.classList.contains("open")) {
-                            setTimeout(closeSidebar, 160);
-                        }
-                    });
-                });
-
-                // 5. Restore Active Chat Modal After Reload
-                const activeModalId = sessionStorage.getItem("activeModal");
-                if (activeModalId) {
-                    sessionStorage.removeItem("activeModal");
-                    const modalElement = document.getElementById(activeModalId);
-                    if (modalElement) {
-                        const modal = new bootstrap.Modal(modalElement);
-                        modal.show();
-                    }
-                }
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") closeSidebar();
             });
 
-            function sendAdminMessage(event, itemId) {
-                event.preventDefault();
-                const form = event.target;
-                const formData = new FormData(form);
+            let edgeStartX = 0;
+            if (edgeZone) {
+                edgeZone.addEventListener("touchstart", function (e) {
+                    edgeStartX = e.touches[0].clientX;
+                }, { passive: true });
 
-                fetch("/AdminDashboard/UpdateIncidentStatus", {
-                    method: "POST",
-                    body: formData
-                })
-                .then(response => {
+                edgeZone.addEventListener("touchend", function (e) {
+                    if (e.changedTouches[0].clientX - edgeStartX > 50) {
+                        openSidebar();
+                    }
+                }, { passive: true });
+            }
+
+            if (sidebar) {
+                let sidebarStartX = 0;
+                sidebar.addEventListener("touchstart", function (e) {
+                    sidebarStartX = e.touches[0].clientX;
+                }, { passive: true });
+
+                sidebar.addEventListener("touchend", function (e) {
+                    if (e.changedTouches[0].clientX - sidebarStartX < -60) {
+                        closeSidebar();
+                    }
+                }, { passive: true });
+            }
+
+            // 2. MIS Support Cards & Search Filter
+            const cards = document.querySelectorAll(".mc[data-filter]");
+            const rows = document.querySelectorAll("#incidents-pane .incident-row");
+            const searchInput = document.getElementById("tableSearchInput");
+            const panelTitle = document.getElementById("panelTitle");
+            const recordCount = document.getElementById("recordCount");
+            const DONE = ["Resolved", "Closed"];
+            let currentFilter = "all";
+
+            function filterTable() {
+                const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+                let shownCount = 0;
+
+                rows.forEach(function (row) {
+                    const status = row.getAttribute("data-status");
+                    const isUrgent = row.getAttribute("data-urgent") === "true";
+                    const text = row.innerText.toLowerCase();
+
+                    const filterMatch = (currentFilter === "all") ||
+                        (currentFilter === "urgent" ? (isUrgent && DONE.indexOf(status) === -1) : status === currentFilter);
+
+                    const searchMatch = !query || text.indexOf(query) !== -1;
+
+                    if (filterMatch && searchMatch) {
+                        row.style.display = "";
+                        shownCount++;
+                        const numCell = row.querySelector(".row-number");
+                        if (numCell) numCell.innerText = shownCount;
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+
+                if (recordCount) recordCount.innerText = shownCount + " records";
+            }
+
+            cards.forEach(function (card) {
+                card.addEventListener("click", function () {
+                    cards.forEach(function (c) { c.classList.remove("active"); });
+                    card.classList.add("active");
+
+                    currentFilter = card.getAttribute("data-filter");
+                    if (panelTitle) {
+                        panelTitle.innerText = currentFilter === "all"
+                            ? "MIS Support Tickets"
+                            : currentFilter === "urgent"
+                                ? "Urgent Cases"
+                                : currentFilter + " Tickets";
+                    }
+
+                    filterTable();
+
+                    if (sidebar && sidebar.classList.contains("open")) {
+                        setTimeout(closeSidebar, 160);
+                    }
+                });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener("input", filterTable);
+                searchInput.addEventListener("keyup", filterTable);
+            }
+
+            // 3. Sync Sidebar Mode Between Tabs
+            const supportPanel = document.getElementById("sidebar-support-panel");
+            const misPanel = document.getElementById("sidebar-mis-panel");
+            const incidentsTab = document.getElementById("incidents-tab");
+            const misTab = document.getElementById("mis-tab");
+
+            function syncSidebarMode() {
+                const isMisActive = misTab && misTab.classList.contains("active");
+                if (supportPanel) supportPanel.style.display = isMisActive ? "none" : "block";
+                if (misPanel) misPanel.style.display = isMisActive ? "block" : "none";
+            }
+
+            if (incidentsTab) incidentsTab.addEventListener("shown.bs.tab", syncSidebarMode);
+            if (misTab) misTab.addEventListener("shown.bs.tab", syncSidebarMode);
+            syncSidebarMode();
+
+            // 4. MIS Request Filter Cards
+            const misFilterBtns = document.querySelectorAll("[data-mis-filter]");
+            misFilterBtns.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const targetStatus = btn.getAttribute("data-mis-filter");
+                    misFilterBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+
+                    const misRows = document.querySelectorAll("#mis-pane table tbody tr");
+                    misRows.forEach(function (row) {
+                        const badge = row.querySelector(".st-req");
+                        if (!badge) return;
+                        const rowStatus = badge.textContent.trim();
+                        const match =
+                            targetStatus === "all" ||
+                            rowStatus === targetStatus ||
+                            (targetStatus === "Pending" && rowStatus === "New") ||
+                            (targetStatus === "Approved" && rowStatus === "Approve");
+
+                        row.style.display = match ? "" : "none";
+                    });
+
+                    if (sidebar && sidebar.classList.contains("open")) {
+                        setTimeout(closeSidebar, 160);
+                    }
+                });
+            });
+
+            // 5. Restore Active Tab from Query String (e.g., ?tab=mis-requests)
+            const urlParams = new URLSearchParams(window.location.search);
+            const requestedTab = urlParams.get("tab");
+
+            if (requestedTab === "mis-requests") {
+                const misTabTrigger =
+                    document.getElementById("mis-tab") ||
+                    document.querySelector('[data-bs-target="#mis-pane"], [href="#mis-pane"]');
+
+                if (misTabTrigger && typeof bootstrap !== "undefined" && bootstrap.Tab) {
+                    const tabInstance = bootstrap.Tab.getOrCreateInstance(misTabTrigger);
+                    tabInstance.show();
+                } else {
+                    if (incidentsTab) incidentsTab.classList.remove("active");
+                    if (misTab) misTab.classList.add("active");
+
+                    document.querySelectorAll(".tab-pane").forEach(function (pane) {
+                        pane.classList.remove("show", "active");
+                    });
+                    const misPane = document.getElementById("mis-pane");
+                    if (misPane) {
+                        misPane.classList.add("show", "active");
+                    }
+                    syncSidebarMode();
+                }
+            }
+
+            // 6. Restore Active Chat Modal After Reload
+            const activeModalId = sessionStorage.getItem("activeModal");
+            if (activeModalId) {
+                sessionStorage.removeItem("activeModal");
+                const modalElement = document.getElementById(activeModalId);
+                if (modalElement && typeof bootstrap !== "undefined" && bootstrap.Modal) {
+                    const modal = new bootstrap.Modal(modalElement);
+                    modal.show();
+                }
+            }
+
+            // 7. Highlight Save Button When Status, AssignedTo, or Comments Change
+            document.querySelectorAll(".action-update-form").forEach(function (form) {
+                const initialStatus = form.dataset.initialStatus || "";
+                const initialComments = form.dataset.initialComments || "";
+                const initialAssigned = form.dataset.initialAssigned || "";
+
+                const statusSelect = form.querySelector(".status-select");
+                const noteInput = form.querySelector(".note-input");
+                const assignedInput = form.querySelector(".assigned-input");
+                const saveBtn = form.querySelector(".save-action-btn");
+
+                function checkDirty() {
+                    if (!saveBtn) return;
+                    const currentStatus = statusSelect ? statusSelect.value : "";
+                    const currentComments = noteInput ? noteInput.value : "";
+                    const currentAssigned = assignedInput ? assignedInput.value : "";
+
+                    const isDirty =
+                        (currentStatus !== initialStatus) ||
+                        (currentComments !== initialComments) ||
+                        (currentAssigned !== initialAssigned);
+
+                    saveBtn.classList.toggle("is-dirty", isDirty);
+                }
+
+                if (statusSelect) statusSelect.addEventListener("change", checkDirty);
+                if (noteInput) noteInput.addEventListener("input", checkDirty);
+                if (assignedInput) assignedInput.addEventListener("input", checkDirty);
+            });
+
+            // 8. Format Submitted Timestamp (Realtime)
+            function formatRelativeTime(dateObj) {
+                const diffMs = Math.max(0, Date.now() - dateObj.getTime());
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMins / 60);
+                const diffDays = Math.floor(diffHours / 24);
+
+                if (diffMins < 1) return "just now";
+                if (diffMins < 60) return diffMins + "m ago";
+                if (diffHours < 24) return diffHours + "h ago";
+                return diffDays + "d ago";
+            }
+
+            function refreshTimestamps() {
+                document.querySelectorAll(".timestamp-updated[data-timestamp]").forEach(function (el) {
+                    const dt = new Date(el.getAttribute("data-timestamp"));
+                    if (isNaN(dt.getTime())) return;
+                    const timeStr = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                    el.innerHTML = `<i class="fa-regular fa-clock me-1"></i>Submitted ${timeStr} (${formatRelativeTime(dt)})`;
+                });
+            }
+
+            refreshTimestamps();
+            setInterval(refreshTimestamps, 60000);
+        });
+
+        function sendAdminMessage(event, itemId) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+
+            fetch("/AdminDashboard/UpdateIncidentStatus", {
+                method: "POST",
+                body: formData
+            })
+                .then(function (response) {
                     if (response.ok) {
                         sessionStorage.setItem("activeModal", "chatModal-" + itemId);
                         location.reload();
@@ -1557,8 +1827,10 @@
                         alert("Failed to send message.");
                     }
                 })
-                .catch(error => console.error("Error:", error));
-            }
+                .catch(function (error) {
+                    console.error("Error:", error);
+                });
+        }
     </script>
 </body>
 </html>

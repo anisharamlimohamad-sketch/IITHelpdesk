@@ -14,6 +14,43 @@ namespace ItHelpdesk.Controllers
             _context = context;
         }
 
+        private static readonly HashSet<string> AllowedAdminStatuses = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Assigned",
+            "Pending",
+            "Resolved"
+        };
+
+        private static int GetStatusRank(string? status) => status switch
+        {
+            "New" => 0,
+            "Assigned" => 1,
+            "Pending" => 2,
+            "Investigating" => 2,
+            "Resolved" => 3,
+            "Closed" => 4,
+            _ => 0
+        };
+
+        private async Task AutoCloseResolvedTicketsAsync()
+        {
+            var cutoff = DateTime.Now.AddDays(-3);
+            var toClose = await _context.Incidents
+                .Where(x => x.Status == "Resolved" && x.StatusChangedAt <= cutoff)
+                .ToListAsync();
+
+            if (toClose.Count > 0)
+            {
+                var now = DateTime.Now;
+                foreach (var ticket in toClose)
+                {
+                    ticket.Status = "Closed";
+                    ticket.StatusChangedAt = now;
+                }
+                await _context.SaveChangesAsync();
+            }
+        }
+
         public async Task<IActionResult> AdminDashboard()
         {
             var incidents = await _context.Incidents.ToListAsync();
@@ -47,30 +84,67 @@ namespace ItHelpdesk.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateIncidentStatus(string id, string status, string comments)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateIncidentStatus(string id, string status, string? assignedTo, string? comments)
         {
-            var incident = await _context.Incidents.FirstOrDefaultAsync(i => i.Id == id);
-            if (incident != null)
+            await AutoCloseResolvedTicketsAsync();
+
+            var incident = await _context.Incidents.FirstOrDefaultAsync(x => x.Id == id);
+            if (incident == null) return NotFound();
+
+            if (string.Equals(incident.Status, "Closed", StringComparison.OrdinalIgnoreCase))
             {
-                if (!string.IsNullOrWhiteSpace(comments))
-                {
-                    incident.AdminComments = comments;
-                }
-
-                if (!string.IsNullOrWhiteSpace(status))
-                {
-                    incident.Status = status;
-                }
-
-                await _context.SaveChangesAsync();
+                TempData["Error"] = "Closed tickets cannot be modified.";
+                return RedirectToAction(nameof(AdminDashboard));
             }
 
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest" || Request.Headers["Accept"].ToString().Contains("json"))
+            if (!AllowedAdminStatuses.Contains(status))
             {
-                return Ok();
+                TempData["Error"] = "Invalid status selected. Only Assigned, Pending, or Resolved are allowed.";
+                return RedirectToAction(nameof(AdminDashboard));
             }
 
-            return RedirectToAction("AdminDashboard", new { id = id });
+            var currentRank = GetStatusRank(incident.Status);
+            var nextRank = GetStatusRank(status);
+
+            if (nextRank < currentRank)
+            {
+                TempData["Error"] = $"Cannot change status backward from {incident.Status} to {status}.";
+                return RedirectToAction(nameof(AdminDashboard));
+            }
+
+            var statusChanged = !string.Equals(incident.Status, status, StringComparison.OrdinalIgnoreCase);
+
+            incident.Status = status;
+            incident.AssignedTo = assignedTo?.Trim() ?? string.Empty;
+            incident.AdminComments = comments ?? string.Empty;
+
+            if (statusChanged)
+            {
+                var now = DateTime.Now;
+                incident.StatusChangedAt = now;
+
+                var normalizedStatus = status.Trim().ToLowerInvariant();
+
+                // Rekod timestamp stage semasa & isi stage sebelumnya jika dilangkau
+                if (normalizedStatus == "assigned" || nextRank >= GetStatusRank("Assigned"))
+                {
+                    incident.AssignedAt ??= now;
+                }
+
+                if (normalizedStatus == "pending" || nextRank >= GetStatusRank("Pending"))
+                {
+                    incident.PendingAt ??= now;
+                }
+
+                if (normalizedStatus == "resolved" || nextRank >= GetStatusRank("Resolved"))
+                {
+                    incident.ResolvedAt ??= now;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(AdminDashboard));
         }
 
         [HttpPost]
@@ -83,7 +157,7 @@ namespace ItHelpdesk.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            return RedirectToAction("AdminDashboard");
+            return RedirectToAction("AdminDashboard", new { tab = "mis-requests" });
         }
 
         [HttpPost]

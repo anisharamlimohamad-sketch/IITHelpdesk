@@ -55,11 +55,11 @@
             align-items: center;
         }
 
-        .btn-admin-login:hover {
-            background-color: rgba(255, 255, 255, 0.25);
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.5);
-        }
+            .btn-admin-login:hover {
+                background-color: rgba(255, 255, 255, 0.25);
+                color: #ffffff;
+                border-color: rgba(255, 255, 255, 0.5);
+            }
 
         /* Gaya untuk Butang Back Berbentuk Pil */
         .btn-back-pill {
@@ -76,11 +76,11 @@
             align-items: center;
         }
 
-        .btn-back-pill:hover {
-            background-color: #f1f5f9;
-            color: #0f172a;
-            border-color: #cbd5e1;
-        }
+            .btn-back-pill:hover {
+                background-color: #f1f5f9;
+                color: #0f172a;
+                border-color: #cbd5e1;
+            }
 
         /* Main Card Container */
         .track-card {
@@ -109,16 +109,16 @@
             flex-grow: 1;
         }
 
-        .search-group-custom .search-icon {
-            position: absolute;
-            left: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            font-size: 1.1rem;
-            z-index: 5;
-            pointer-events: none;
-        }
+            .search-group-custom .search-icon {
+                position: absolute;
+                left: 20px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #94a3b8;
+                font-size: 1.1rem;
+                z-index: 5;
+                pointer-events: none;
+            }
 
         .input-search-custom {
             background-color: #f8fafc;
@@ -131,12 +131,12 @@
             transition: all 0.2s ease;
         }
 
-        .input-search-custom:focus {
-            background-color: #ffffff;
-            border-color: #6366f1;
-            outline: none;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
-        }
+            .input-search-custom:focus {
+                background-color: #ffffff;
+                border-color: #6366f1;
+                outline: none;
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            }
 
         .btn-search-purple {
             background: #4f46e5;
@@ -148,10 +148,10 @@
             transition: all 0.2s ease;
         }
 
-        .btn-search-purple:hover {
-            background: #4338ca;
-            color: white;
-        }
+            .btn-search-purple:hover {
+                background: #4338ca;
+                color: white;
+            }
 
         /* Ticket Status Card */
         .ticket-result-card {
@@ -172,29 +172,34 @@
             gap: 6px;
         }
 
-        .badge-status-new { 
-            background-color: #e0e7ff; 
-            color: #3730a3; 
+        .badge-status-new {
+            background-color: #ede9fe;
+            color: #6d28d9;
         }
-        .badge-status-assigned { 
-            background-color: #e0f2fe; 
-            color: #0369a1; 
+
+        .badge-status-assigned {
+            background-color: #e0f2fe;
+            color: #0369a1;
         }
-        .badge-status-pending { 
-            background-color: #fef3c7; 
-            color: #b45309; 
+
+        .badge-status-pending {
+            background-color: #fef3c7;
+            color: #b45309;
         }
-        .badge-status-investigating { 
-            background-color: #fae8ff; 
-            color: #86198f; 
+
+        .badge-status-investigating {
+            background-color: #fae8ff;
+            color: #86198f;
         }
-        .badge-status-resolved { 
-            background-color: #dcfce7; 
-            color: #15803d; 
+
+        .badge-status-resolved {
+            background-color: #dcfce7;
+            color: #15803d;
         }
-        .badge-status-closed { 
-            background-color: #f1f5f9; 
-            color: #475569; 
+
+        .badge-status-closed {
+            background-color: #f1f5f9;
+            color: #475569;
         }
 
         /* Step Progress Bar */
@@ -202,19 +207,18 @@
             position: relative;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin: 30px 20px 35px 20px;
+            align-items: flex-start;
+            margin: 28px 16px 32px 16px;
         }
 
         .progress-step-line {
             position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
+            top: 16px;
+            left: 40px;
+            right: 40px;
             height: 3px;
             background-color: #e2e8f0;
             z-index: 1;
-            transform: translateY(-50%);
         }
 
         .step-point {
@@ -223,6 +227,7 @@
             text-align: center;
             background: white;
             padding: 0 8px;
+            min-width: 115px;
         }
 
         .step-circle {
@@ -240,27 +245,41 @@
             transition: all 0.3s ease;
         }
 
-        .step-circle.active {
-            background-color: #4f46e5;
-            border-color: #4f46e5;
-            color: white;
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
-        }
+            .step-circle.active {
+                background-color: #4f46e5;
+                border-color: #4f46e5;
+                color: white;
+                box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+            }
 
-        .step-circle.completed {
-            background-color: #10b981;
-            border-color: #10b981;
-            color: white;
-        }
+            .step-circle.completed {
+                background-color: #10b981;
+                border-color: #10b981;
+                color: white;
+            }
 
         .step-label {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: #64748b;
+            line-height: 1.25;
         }
 
-        .step-label.active { color: #4f46e5; }
-        .step-label.completed { color: #10b981; }
+            .step-label.active {
+                color: #4f46e5;
+            }
+
+            .step-label.completed {
+                color: #10b981;
+            }
+
+        .step-time {
+            display: block;
+            font-size: 0.72rem;
+            color: #64748b;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
 
         /* Admin Remarks Box Styling */
         .admin-comment-box {
@@ -272,6 +291,26 @@
             display: flex;
             align-items: flex-start;
             gap: 14px;
+        }
+
+        @@media (max-width: 768px) {
+            .track-card {
+                padding: 24px 20px;
+            }
+
+            .progress-step-container {
+                margin: 24px 0 28px 0;
+                flex-wrap: wrap;
+                gap: 14px;
+            }
+
+            .progress-step-line {
+                display: none;
+            }
+
+            .step-point {
+                min-width: 46%;
+            }
         }
     </style>
 </head>
@@ -303,7 +342,7 @@
                 </div>
                 <a asp-controller="UserPortal" asp-action="UserPortal" class="btn btn-back-pill">
                     <i class="fa-solid fa-arrow-left me-1"></i> Back
-                </a>                
+                </a>
             </div>
 
             <p class="text-muted mb-4" style="margin-left: 68px;">
@@ -329,41 +368,55 @@
                     @foreach (var item in Model)
                     {
                         var status = item.Status ?? "New";
-                        bool isSubmittedDone = (status != "New");
-                        bool isSubmittedActive = (status == "New");
-                        bool isAssignedDone = (status == "Investigating" || status == "Resolved" || status == "Closed");
-                        bool isAssignedActive = (status == "Assigned" || status == "Pending");
-                        bool isInvestigatingDone = (status == "Resolved" || status == "Closed");
-                        bool isInvestigatingActive = (status == "Investigating");
-                        bool isResolvedDone = (status == "Resolved" || status == "Closed");
-                        
+                        var statusNorm = status.Trim().ToLowerInvariant();
+
+                        bool isSubmittedDone = (statusNorm != "new");
+                        bool isSubmittedActive = (statusNorm == "new");
+
+                        bool isAssignedActive = (statusNorm == "assigned");
+                        bool isAssignedDone = (statusNorm == "pending" || statusNorm == "investigating" || statusNorm == "in progress" || statusNorm == "resolved" || statusNorm == "closed");
+
+                        bool isPendingActive = (statusNorm == "pending" || statusNorm == "investigating" || statusNorm == "in progress");
+                        bool isPendingDone = (statusNorm == "resolved" || statusNorm == "closed");
+
+                        bool isResolvedDone = (statusNorm == "resolved" || statusNorm == "closed");
+
+                        // Timestamp tiap step (dengan fallback ke StatusChangedAt untuk tiket lama)
+                        DateTime? submittedAt = item.CreatedAt != default ? item.CreatedAt : (DateTime?)null;
+                        DateTime? assignedAt = item.AssignedAt ?? (statusNorm == "assigned" ? item.StatusChangedAt : (DateTime?)null);
+                        DateTime? pendingAt = item.PendingAt ?? (statusNorm == "pending" || statusNorm == "investigating" || statusNorm == "in progress" ? item.StatusChangedAt : (DateTime?)null);
+                        DateTime? resolvedAt = item.ResolvedAt ?? ((statusNorm == "resolved" || statusNorm == "closed") ? item.StatusChangedAt : (DateTime?)null);
+
                         <div class="ticket-result-card">
-                            
+
                             <!-- Card Header Row with Status Badge -->
                             <div class="d-flex justify-content-between align-items-center pb-2 border-bottom">
-                                <span class="fw-bold text-dark">Ticket Status</span>
                                 <div>
-                                    @if (status == "New")
+                                    <span class="fw-bold text-dark">Ticket #@item.Id</span>
+                                    <span class="text-muted small ms-2">· Current Status: <strong>@status</strong></span>
+                                </div>
+                                <div>
+                                    @if (statusNorm == "new")
                                     {
                                         <span class="badge-status-pill badge-status-new"><i class="fa-solid fa-star fa-2xs"></i> New</span>
                                     }
-                                    else if (status == "Assigned")
+                                    else if (statusNorm == "assigned")
                                     {
                                         <span class="badge-status-pill badge-status-assigned"><i class="fa-solid fa-user-check fa-2xs"></i> Assigned</span>
                                     }
-                                    else if (status == "Pending")
+                                    else if (statusNorm == "pending")
                                     {
                                         <span class="badge-status-pill badge-status-pending"><i class="fa-regular fa-clock fa-2xs"></i> Pending</span>
                                     }
-                                    else if (status == "Investigating")
+                                    else if (statusNorm == "investigating" || statusNorm == "in progress")
                                     {
-                                        <span class="badge-status-pill badge-status-investigating"><i class="fa-solid fa-magnifying-glass fa-2xs"></i> Investigating</span>
+                                        <span class="badge-status-pill badge-status-investigating"><i class="fa-solid fa-magnifying-glass fa-2xs"></i> @status</span>
                                     }
-                                    else if (status == "Resolved")
+                                    else if (statusNorm == "resolved")
                                     {
                                         <span class="badge-status-pill badge-status-resolved"><i class="fa-solid fa-check fa-2xs"></i> Resolved</span>
                                     }
-                                    else if (status == "Closed")
+                                    else if (statusNorm == "closed")
                                     {
                                         <span class="badge-status-pill badge-status-closed"><i class="fa-solid fa-lock fa-2xs"></i> Closed</span>
                                     }
@@ -384,6 +437,9 @@
                                         <i class="fa-solid fa-check"></i>
                                     </div>
                                     <div class="step-label @(isSubmittedDone ? "completed" : (isSubmittedActive ? "active" : ""))">Submitted</div>
+                                    <span class="step-time">
+                                        @(submittedAt.HasValue ? submittedAt.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                                    </span>
                                 </div>
 
                                 <!-- Step 2: Assigned -->
@@ -392,38 +448,51 @@
                                         <i class="fa-solid fa-user-check"></i>
                                     </div>
                                     <div class="step-label @(isAssignedDone ? "completed" : (isAssignedActive ? "active" : ""))">Assigned</div>
+                                    <span class="step-time">
+                                        @(assignedAt.HasValue ? assignedAt.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                                    </span>
                                 </div>
 
-                                <!-- Step 3: Investigating -->
+                                <!-- Step 3: Pending -->
                                 <div class="step-point">
-                                    <div class="step-circle @(isInvestigatingDone ? "completed" : (isInvestigatingActive ? "active" : ""))">
-                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    <div class="step-circle @(isPendingDone ? "completed" : (isPendingActive ? "active" : ""))">
+                                        <i class="fa-regular fa-clock"></i>
                                     </div>
-                                    <div class="step-label @(isInvestigatingDone ? "completed" : (isInvestigatingActive ? "active" : ""))">Investigating</div>
+                                    <div class="step-label @(isPendingDone ? "completed" : (isPendingActive ? "active" : ""))">Pending</div>
+                                    <span class="step-time">
+                                        @(pendingAt.HasValue ? pendingAt.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                                    </span>
                                 </div>
 
-                                <!-- Step 4: Resolved / Closed -->
+                                <!-- Step 4: Resolved -->
                                 <div class="step-point">
                                     <div class="step-circle @(isResolvedDone ? "completed" : "")">
                                         <i class="fa-solid fa-flag-checkered"></i>
                                     </div>
                                     <div class="step-label @(isResolvedDone ? "completed" : "")">Resolved</div>
+                                    <span class="step-time">
+                                        @(resolvedAt.HasValue ? resolvedAt.Value.ToString("dd MMM yyyy, hh:mm tt") : "—")
+                                    </span>
                                 </div>
                             </div>
 
                             <!-- Details Row -->
                             <div class="row g-4 mb-3">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <span class="text-muted small d-block mb-1">Employee ID</span>
                                     <h6 class="fw-bold text-dark mb-0">@(string.IsNullOrEmpty(item.EmployeeId) ? "-" : item.EmployeeId)</h6>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <span class="text-muted small d-block mb-1">Asset Name</span>
                                     <h6 class="fw-bold text-dark mb-0">@(string.IsNullOrEmpty(item.AssetName) ? "-" : item.AssetName)</h6>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <span class="text-muted small d-block mb-1">Department</span>
                                     <h6 class="fw-bold text-dark mb-0">@(string.IsNullOrEmpty(item.Department) ? "-" : item.Department)</h6>
+                                </div>
+                                <div class="col-md-3">
+                                    <span class="text-muted small d-block mb-1">Assigned To</span>
+                                    <h6 class="fw-bold text-dark mb-0">@(string.IsNullOrWhiteSpace(item.AssignedTo) ? "Unassigned" : item.AssignedTo)</h6>
                                 </div>
                             </div>
 

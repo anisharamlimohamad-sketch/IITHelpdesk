@@ -7,14 +7,23 @@ namespace ItHelpdesk.Models
         [Key]
         public string Id { get; set; } = string.Empty;
         public string EmployeeId { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
         public string AssetName { get; set; } = string.Empty;
         public string Department { get; set; } = string.Empty;
         public string Section { get; set; } = string.Empty;
         public string Area { get; set; } = string.Empty;
+        public string UserCategory { get; set; } = string.Empty; // Officer or Production
         public string Category { get; set; } = "General";
         public bool IsUrgent { get; set; } = false;
         public string ProblemDescription { get; set; } = string.Empty;
         public string Status { get; set; } = "New";
+        public DateTime StatusChangedAt { get; set; } = DateTime.Now;
+
+        public DateTime? AssignedAt { get; set; }
+        public DateTime? PendingAt { get; set; }
+        public DateTime? ResolvedAt { get; set; }
+
+        public string AssignedTo { get; set; } = string.Empty;
         public string AdminComments { get; set; } = "";
 
         public List<IncidentActionLog> ActionLogs { get; set; } = new List<IncidentActionLog>();
