@@ -101,9 +101,19 @@ namespace ITHelpdesk.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AssignedTo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Department")
                         .IsRequired()
@@ -116,15 +126,28 @@ namespace ITHelpdesk.Migrations
                     b.Property<bool>("IsUrgent")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("PendingAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ProblemDescription")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Section")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StatusChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserCategory")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -139,13 +162,17 @@ namespace ITHelpdesk.Migrations
                             AdminComments = "",
                             Area = "Common Office Level 2",
                             AssetName = "NGKLT186",
+                            AssignedTo = "",
                             Category = "Laptop",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Department = "Admin",
                             EmployeeId = "TW00446",
                             IsUrgent = false,
                             ProblemDescription = "Battery problem",
                             Section = "MIS",
-                            Status = "New"
+                            Status = "New",
+                            StatusChangedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            UserCategory = ""
                         });
                 });
 
@@ -154,7 +181,23 @@ namespace ITHelpdesk.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("Company")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Department")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DynamicDetailsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -165,11 +208,23 @@ namespace ITHelpdesk.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PcName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RequestType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RequesterEmployeeId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SelectedSectionsJson")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -185,11 +240,18 @@ namespace ITHelpdesk.Migrations
                         new
                         {
                             Id = "1",
+                            Company = "",
+                            ContactNo = "",
                             Department = "Admin",
+                            DynamicDetailsJson = "{}",
+                            FullName = "",
                             NeededDate = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NewHireName = "Anisha",
+                            PcName = "",
+                            Position = "",
                             RequestType = "New Laptop",
                             RequesterEmployeeId = "TW00446",
+                            SelectedSectionsJson = "[]",
                             Status = "Pending"
                         });
                 });

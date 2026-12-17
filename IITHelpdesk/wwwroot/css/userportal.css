@@ -1,0 +1,1087 @@
+:root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --ink: #1e293b;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --field: #f8fafc;
+            --brand: #4f46e5;
+            --brand-dark: #4338ca;
+            --hero-1: #17124a;
+            --hero-2: #3b34a8;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+            --lift: 0 15px 30px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* Navbar Sticky */
+        .navbar-custom {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .header-logo-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-admin-login {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 50px;
+            padding: 8px 22px;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-admin-login:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        /* Hero Banner */
+        .hero-section {
+            background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);
+            color: white;
+            padding: 60px 0 130px 0;
+            border-radius: 0 0 48px 48px;
+            margin-bottom: -70px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .hero-eyebrow span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+        }
+
+        /* Quick Track Input in Hero */
+        .hero-track-box {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50px;
+            padding: 6px;
+            max-width: 480px;
+        }
+
+        .hero-track-box input {
+            background: transparent;
+            border: none;
+            color: white;
+            padding-left: 18px;
+        }
+
+        .hero-track-box input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .hero-track-box input:focus {
+            outline: none;
+            box-shadow: none;
+            background: transparent;
+            color: white;
+        }
+
+        /* Mock Ticket Card */
+        .mock-ticket {
+            background: white;
+            color: var(--ink);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: rotate(1.5deg);
+        }
+
+        /* Selection Cards */
+        .option-card {
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+            cursor: pointer;
+            transition: all 0.25s ease-in-out;
+        }
+
+        .option-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--lift);
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .icon-red { 
+            background-color: #ffe4e6; 
+            color: #f43f5e; 
+        }
+
+        .icon-blue { 
+            background-color: #e0e7ff; 
+            color: #4f46e5; 
+        }
+
+        .icon-green { 
+            background-color: #d1fae5; 
+            color: #10b981; 
+        }
+
+        .icon-purple { 
+            background-color: #f3e8ff; 
+            color: #9333ea; 
+        }
+
+        .btn-custom-red { 
+            background-color: #f43f5e; 
+            color: #ffffff; 
+            border-radius: 50px; 
+            border: none; 
+            padding: 10px 16px; 
+            font-weight: 600; 
+        }
+
+        .btn-custom-blue { 
+            background-color: #4f46e5; 
+            color: #ffffff; 
+            border-radius: 50px; 
+            border: none; 
+            padding: 10px 16px; 
+            font-weight: 600; 
+        }
+
+        .btn-custom-green { 
+            background-color: #0d9488; 
+            color: #ffffff; 
+            border-radius: 50px; 
+            border: none; 
+            padding: 10px 16px; 
+            font-weight: 600; 
+        }
+
+        .btn-custom-purple { 
+            background-color: #9333ea; 
+            color: #ffffff; 
+            border-radius: 50px; 
+            border: none; 
+            padding: 10px 16px; 
+            font-weight: 600; 
+        }
+
+
+        /* Form Container */
+        .form-container {
+            display: none;
+            background: var(--surface);
+            border-radius: 28px;
+            padding: 45px 50px;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+            margin-top: 10px;
+            border: 1px solid var(--line);
+        }
+
+        .active-form {
+            display: block;
+            animation: fadeIn 0.35s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group-custom {
+            position: relative;
+        }
+
+        .input-group-custom .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 1.05rem;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .form-control-custom, .form-select-custom {
+            background-color: var(--field);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 13px 18px 13px 48px;
+            font-size: 0.95rem;
+            color: var(--ink);
+            transition: all 0.2s ease;
+        }
+
+        .form-control-custom:focus, .form-select-custom:focus {
+            background-color: var(--surface);
+            border-color: var(--brand);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .textarea-custom {
+            background-color: var(--field);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+            font-size: 0.95rem;
+            color: var(--ink);
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .btn-submit-purple {
+            background: var(--brand);
+            color: white;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit-purple:hover {
+            background: var(--brand-dark);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-back-pill {
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--muted);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-pill:hover {
+            background: var(--bg);
+            color: var(--ink);
+        }
+        /* Styling untuk Knowledge Base Layout Dua Kolum */
+        .kb-pill {
+            background-color: #ffffff;
+            border: 1px solid #e6e8f0;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            color: #1e293b;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .kb-pill:hover {
+            border-color: #4f46e5;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+            color: #4f46e5;
+        }
+
+        .kb-icon {
+            color: #4f46e5;
+            font-size: 1.1rem;
+        }
+
+        /* Accordion Sebelah Kanan */
+        .kb-accordion .accordion-item {
+            background-color: #ffffff;
+            border: 1px solid #e6e8f0 !important;
+            border-radius: 12px !important;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+        }
+
+        .kb-accordion .accordion-button {
+            background-color: #ffffff;
+            color: #0f172a;
+            font-weight: 600;
+            box-shadow: none !important;
+        }
+
+        .kb-accordion .accordion-button:not(.collapsed) {
+            color: #4f46e5;
+            background-color: #f8fafc;
+        }
+
+        /* Stats Section */
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        /* How It Works Steps */
+        .step-box {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 26px 20px;
+            position: relative;
+        }
+
+        .step-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+            color: white;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        /* MIS Request Ticket form – simplified, scoped to #mis-form */
+
+        /* ========================================== */
+        /* ---------------- MIS REQUEST -------------- */
+        /* ========================================== */ 
+
+        #mis-form {
+            --ink: #0f172a;
+            --text: #334155;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --line2: #cbd5e1;
+            --soft: #f8fafc;
+            --card: #ffffff;
+            --brand: #4338ca;
+            --brand2: #3730a3;
+            --bsoft: #eef2ff;
+            --bline: #c7d2fe;
+            --warn: #fffbeb;
+            --warnl: #fcd34d;
+            --warnt: #92400e;
+            --red: #dc2626;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+            #mis-form[data-theme="dark"] {
+                --ink: #f1f5f9;
+                --text: #cbd5e1;
+                --muted: #94a3b8;
+                --line: #2b3548;
+                --line2: #3b4660;
+                --soft: #182033;
+                --card: #111a2c;
+                --brand: #818cf8;
+                --brand2: #6366f1;
+                --bsoft: #1c2349;
+                --bline: #3a4380;
+                --warn: #2a2410;
+                --warnl: #7a6414;
+                --warnt: #fcd34d;
+            }
+
+            #mis-form *, #mis-form *::before, #mis-form *::after {
+                box-sizing: border-box;
+            }
+
+            #mis-form .hide {
+                display: none !important;
+            }
+
+            /* Header */
+            #mis-form .mf-head {
+                display: flex;
+                justify-content: space-between;
+                gap: 16px;
+                padding-bottom: 20px;
+                margin-bottom: 24px;
+                border-bottom: 1px solid var(--line);
+            }
+
+                #mis-form .mf-head > div {
+                    display: flex;
+                    gap: 14px;
+                    align-items: center;
+                }
+
+            #mis-form .logo {
+                width: 52px;
+                height: 52px;
+                border-radius: 14px;
+                background: var(--bsoft);
+                color: var(--brand);
+                display: grid;
+                place-items: center;
+                font-size: 1.35rem;
+                flex: none;
+            }
+
+            #mis-form .org {
+                margin: 0 0 2px;
+                font-size: .8rem;
+                font-weight: 600;
+                color: var(--muted);
+            }
+
+            #mis-form h1 {
+                margin: 0;
+                font-size: 1.6rem;
+                line-height: 1.2;
+                font-weight: 800;
+                color: var(--ink);
+            }
+
+            #mis-form .mf-head p.s {
+                margin: 4px 0 0;
+                font-size: .92rem;
+                color: var(--muted);
+                max-width: 62ch;
+            }
+
+            #mis-form .back {
+                border: 1px solid var(--line2);
+                background: var(--card);
+                color: var(--text);
+                border-radius: 99px;
+                padding: 8px 16px;
+                font: inherit;
+                font-size: .88rem;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+
+            /* Blocks & Sections */
+            #mis-form .block, #mis-form .req-section {
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                background: var(--card);
+                margin-bottom: 24px;
+                overflow: hidden;
+            }
+
+            #mis-form .block {
+                padding: 24px;
+            }
+
+            #mis-form .bh {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            #mis-form h3, #mis-form .sh h4 {
+                margin: 0;
+                font-weight: 700;
+                color: var(--ink);
+            }
+
+            #mis-form h3 {
+                font-size: 1.05rem;
+            }
+
+            #mis-form .sh h4 {
+                font-size: 1.02rem;
+            }
+
+            #mis-form .bh p, #mis-form .sh p {
+                margin: 2px 0 0;
+                font-size: .84rem;
+                color: var(--muted);
+            }
+
+            #mis-form .count {
+                font-size: .82rem;
+                font-weight: 600;
+                color: var(--brand);
+                background: var(--bsoft);
+                border-radius: 99px;
+                padding: 4px 12px;
+                white-space: nowrap;
+            }
+
+            /* Section Header & Body */
+            #mis-form .sh {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 16px 24px;
+                background: var(--soft);
+                border-bottom: 1px solid var(--line);
+            }
+
+            #mis-form .ico {
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background: var(--brand);
+                color: var(--card);
+                display: grid;
+                place-items: center;
+                flex: none;
+            }
+
+            #mis-form .sh .t {
+                flex: 1;
+                min-width: 0;
+            }
+
+            #mis-form .tag {
+                font-size: .75rem;
+                font-weight: 600;
+                color: var(--muted);
+                border: 1px solid var(--line);
+                background: var(--card);
+                border-radius: 99px;
+                padding: 4px 12px;
+                white-space: nowrap;
+            }
+
+            #mis-form .sb {
+                padding: 24px;
+            }
+
+            /* Grid & Inputs */
+            #mis-form .grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px 20px;
+            }
+
+                #mis-form .grid .full {
+                    grid-column: 1 / -1;
+                }
+
+            #mis-form label.l {
+                display: block;
+                font-size: .84rem;
+                font-weight: 600;
+                margin-bottom: 6px;
+            }
+
+            #mis-form .l b {
+                color: var(--red);
+            }
+
+            #mis-form .hint {
+                display: block;
+                font-size: .78rem;
+                color: var(--muted);
+                margin-top: 5px;
+            }
+
+            #mis-form input[type="text"],
+            #mis-form input[type="date"],
+            #mis-form select,
+            #mis-form textarea {
+                width: 100%;
+                height: 46px;
+                border: 1px solid var(--line2);
+                border-radius: 10px;
+                background: var(--card);
+                color: var(--ink);
+                font: inherit;
+                font-size: .93rem;
+                padding: 0 14px;
+                transition: border-color .15s, box-shadow .15s;
+            }
+
+            #mis-form textarea {
+                height: auto;
+                padding: 12px 14px;
+                resize: vertical;
+            }
+
+            #mis-form ::placeholder {
+                color: #94a3b8;
+            }
+
+            #mis-form input:focus, #mis-form select:focus, #mis-form textarea:focus {
+                outline: 0;
+                border-color: var(--brand);
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, .18);
+            }
+
+            #mis-form input:disabled {
+                background: var(--soft);
+                opacity: .75;
+                cursor: not-allowed;
+            }
+
+            #mis-form input[type="checkbox"], #mis-form input[type="radio"] {
+                width: 1.05rem;
+                height: 1.05rem;
+                accent-color: var(--brand);
+                cursor: pointer;
+                flex: none;
+                margin: 0;
+            }
+
+            /* Option Pills & Section Ticks */
+            #mis-form .opts {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            #mis-form .opt {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                border: 1px solid var(--line2);
+                border-radius: 10px;
+                padding: 9px 14px;
+                cursor: pointer;
+                font-size: .9rem;
+                font-weight: 600;
+                background: var(--card);
+                margin: 0;
+                transition: .15s;
+            }
+
+            #mis-form .ticks {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+            }
+
+            #mis-form .tick {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 14px 16px;
+                cursor: pointer;
+                background: var(--card);
+                font-weight: 600;
+                font-size: .92rem;
+                color: var(--ink);
+                margin: 0;
+                transition: .15s;
+            }
+
+                #mis-form .tick > i {
+                    color: var(--brand);
+                    width: 1.2em;
+                    text-align: center;
+                }
+
+                #mis-form .tick small {
+                    margin-left: auto;
+                    font-size: .72rem;
+                    font-weight: 600;
+                    color: var(--muted);
+                    border: 1px solid var(--line);
+                    border-radius: 99px;
+                    padding: 2px 8px;
+                }
+
+                #mis-form .opt:hover, #mis-form .tick:hover {
+                    border-color: #a5b4fc;
+                    background: var(--soft);
+                }
+
+                #mis-form .opt:has(input:checked), #mis-form .tick:has(input:checked) {
+                    border-color: var(--brand);
+                    background: var(--bsoft);
+                    color: var(--ink);
+                }
+
+                #mis-form .tick:has(input:checked) {
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, .15);
+                }
+
+                #mis-form .opt:has(input:disabled), #mis-form .tick:has(input:disabled) {
+                    opacity: .55;
+                    cursor: not-allowed;
+                }
+
+            /* Approval Chain, Subheadings, Panels, Notes & Lock Box */
+            #mis-form .chain {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                margin-top: 20px;
+                padding: 14px 18px;
+                background: var(--bsoft);
+                border: 1px solid var(--bline);
+                border-left: 4px solid var(--brand);
+                border-radius: 12px;
+                color: var(--ink);
+            }
+
+                #mis-form .chain > i {
+                    color: var(--brand);
+                    font-size: 1.25rem;
+                }
+
+                #mis-form .chain small {
+                    display: block;
+                    font-size: .8rem;
+                    font-weight: 700;
+                    color: var(--brand);
+                }
+
+                #mis-form .chain span {
+                    font-size: .92rem;
+                    font-weight: 500;
+                }
+
+            #mis-form .sub-h {
+                font-size: .9rem;
+                font-weight: 700;
+                color: var(--ink);
+                margin: 20px 0 10px;
+                padding-bottom: 6px;
+                border-bottom: 1px solid var(--line);
+            }
+
+                #mis-form .sub-h span {
+                    font-weight: 500;
+                    font-size: .82rem;
+                    color: var(--muted);
+                    margin-left: 6px;
+                }
+
+            #mis-form .panel {
+                background: var(--soft);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 16px 18px;
+            }
+
+                #mis-form .panel > .pt {
+                    font-size: .88rem;
+                    font-weight: 700;
+                    color: var(--ink);
+                    margin: 0 0 12px;
+                }
+
+            #mis-form .note {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                font-size: .86rem;
+                color: var(--warnt);
+                background: var(--warn);
+                border: 1px solid var(--warnl);
+                border-radius: 10px;
+                padding: 10px 14px;
+            }
+
+            #mis-form .lock {
+                border: 1px dashed var(--warnl);
+                background: var(--warn);
+                border-radius: 12px;
+                padding: 16px 18px;
+            }
+
+            #mis-form .lock-h {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 12px;
+                color: var(--warnt);
+                font-size: .9rem;
+            }
+
+                #mis-form .lock-h small {
+                    font-size: .75rem;
+                    font-weight: 600;
+                }
+
+            #mis-form .lock .opt, #mis-form .lock input[type="text"] {
+                background: #ffffff;
+            }
+
+            #mis-form .foot-note {
+                margin-bottom: 24px;
+            }
+
+            /* Footer Actions & Responsive */
+            #mis-form .act {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                flex-wrap: wrap;
+                padding-top: 20px;
+                border-top: 1px solid var(--line);
+            }
+
+                #mis-form .act p {
+                    margin: 0;
+                    font-size: .82rem;
+                    color: var(--muted);
+                }
+
+                    #mis-form .act p b {
+                        color: var(--red);
+                    }
+
+            #mis-form .sub {
+                background: var(--brand);
+                color: #ffffff;
+                border: 0;
+                border-radius: 10px;
+                padding: 12px 28px;
+                font: inherit;
+                font-weight: 600;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                transition: .15s;
+            }
+
+            #mis-form[data-theme="dark"] .sub {
+                color: #0b1220;
+            }
+
+            #mis-form .sub:hover {
+                background: var(--brand2);
+            }
+
+        @media (max-width: 760px) {
+            #mis-form .block, #mis-form .sb {
+                padding: 18px;
+            }
+
+            #mis-form .grid, #mis-form .ticks {
+                grid-template-columns: 1fr;
+            }
+
+            #mis-form .tag {
+                display: none;
+            }
+
+            #mis-form .mf-head {
+                flex-direction: column;
+            }
+
+            #mis-form h1 {
+                font-size: 1.35rem;
+            }
+
+            #mis-form .sh {
+                padding: 14px 18px;
+            }
+
+            #mis-form .act {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            #mis-form .sub {
+                justify-content: center;
+            }
+        }
+
+        /* Priority Banner */
+        .priority-banner {
+            background: linear-gradient(120deg, #fff1f1 0%, #ffffff 70%);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            border-left: 8px solid #f43f5e;
+            border-radius: 28px;
+            padding: 40px;
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);
+            color: white;
+            border-radius: 40px 40px 0 0;
+            padding: 50px 0 30px 0;
+            margin-top: 80px;
+        }
+
+        /* Custom MIS Announcement Banner */
+        .mis-ann-card {
+          position: relative;
+          background: linear-gradient(125deg, #5346e8 0%, #3b28b8 55%, #2b1d94 100%);
+          border-radius: 22px;
+          padding: 24px 28px;
+          color: #ffffff;
+          overflow: hidden;
+          box-shadow: 0 12px 28px -6px rgba(59, 40, 184, 0.35);
+        }
+
+        /* Dekorasi lengkung lutsinar di sebelah kanan */
+        .mis-ann-card::before {
+          content: "";
+          position: absolute;
+          top: -70px;
+          right: -50px;
+          width: 260px;
+          height: 260px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          pointer-events: none;
+        }
+
+        .mis-ann-card::after {
+          content: "";
+          position: absolute;
+          bottom: -110px;
+          right: 40px;
+          width: 240px;
+          height: 240px;
+          border-radius: 50%;
+          border: 1px solid rgba(255, 255, 255, 0.07);
+          pointer-events: none;
+        }
+
+        /* Bulatan Ikon Megafon dengan Ring Lutsinar */
+        .mis-ann-icon-ring {
+          width: 68px;
+          height: 68px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.14);
+          border: 1.5px solid rgba(255, 255, 255, 0.25);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .mis-ann-icon-inner {
+          width: 52px;
+          height: 52px;
+          border-radius: 50%;
+          background: #ffffff;
+          color: #3b66f5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.25rem;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Badge Putih MIS Announcement */
+        .mis-ann-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: #ffffff;
+          color: #3730a3;
+          font-size: 0.78rem;
+          font-weight: 700;
+          padding: 5px 14px;
+          border-radius: 999px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .mis-ann-title {
+          font-size: 1.35rem;
+          font-weight: 700;
+          color: #ffffff;
+          margin: 10px 0 6px 0;
+          letter-spacing: -0.01em;
+        }
+
+        .mis-ann-msg {
+          font-size: 0.96rem;
+          color: rgba(255, 255, 255, 0.88);
+          line-height: 1.6;
+          margin: 0;
+        }
+
+        /* Pill highlight di dalam mesej (jika ada) */
+        .mis-ann-highlight {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: rgba(255, 255, 255, 0.16);
+          border: 1px solid rgba(255, 255, 255, 0.28);
+          color: #ffffff;
+          font-weight: 600;
+          font-size: 0.88rem;
+          padding: 2px 12px;
+          border-radius: 8px;
+          margin: 0 3px;
+          vertical-align: baseline;
+        }
+
+        /* Tarikh & Butang Tutup (X) */
+        .mis-ann-meta {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          color: rgba(255, 255, 255, 0.75);
+          font-size: 0.85rem;
+          position: relative;
+          z-index: 2;
+        }
+
+        .section-tick-card {
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+            .section-tick-card:has(.section-toggle:checked) {
+                border-color: #2563eb !important;
+                background-color: #eff6ff !important;
+                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+            }
+
+        .mis-ann-close {
+          background: transparent;
+          border: none;
+          color: rgba(255, 255, 255, 0.75);
+          font-size: 1.1rem;
+          line-height: 1;
+          padding: 4px;
+          cursor: pointer;
+          transition: color 0.2s, transform 0.2s;
+        }
+
+        .mis-ann-close:hover {
+          color: #ffffff;
+          transform: scale(1.1);
+        }

@@ -33,6 +33,7 @@ namespace ItHelpdesk.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitIncident(IncidentReportViewModel model)
         {
             string currentDate = DateTime.Now.ToString("yyyyMMdd");
@@ -60,6 +61,7 @@ namespace ItHelpdesk.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitMis(MisRequestViewModel model)
         {
             if (ModelState.IsValid)
@@ -68,6 +70,10 @@ namespace ItHelpdesk.Controllers
                 {
                     model.Id = "NGK-" + new Random().Next(1000, 9999);
                 }
+
+                model.RequestType = model.SelectedSectionsJson;
+                model.NewHireName = model.FullName;
+                model.Status = string.IsNullOrWhiteSpace(model.Status) ? "New" : model.Status;
 
                 _context.MisRequests.Add(model);
                 await _context.SaveChangesAsync();

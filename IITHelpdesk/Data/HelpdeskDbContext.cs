@@ -38,6 +38,9 @@ namespace ItHelpdesk.Data
                     IsUrgent = i.IsUrgent,
                     ProblemDescription = i.ProblemDescription,
                     Status = i.Status,
+                    CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified),
+                    StatusChangedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified),
+                    UserCategory = i.UserCategory,
                     AdminComments = i.AdminComments
                 })
                 .ToArray();

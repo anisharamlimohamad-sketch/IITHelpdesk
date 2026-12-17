@@ -33,8 +33,15 @@ namespace ItHelpdesk.Models
     {
         [Key]
         public string Id { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
         public string RequesterEmployeeId { get; set; } = string.Empty;
         public string Department { get; set; } = string.Empty;
+        public string Position { get; set; } = string.Empty;
+        public string ContactNo { get; set; } = string.Empty;
+        public string PcName { get; set; } = string.Empty;
+        public string Company { get; set; } = string.Empty;
+        public string SelectedSectionsJson { get; set; } = "[]";
+        public string DynamicDetailsJson { get; set; } = "{}";
         public string RequestType { get; set; } = string.Empty;
         public string NewHireName { get; set; } = string.Empty;
         public DateTime NeededDate { get; set; } = DateTime.Today;
