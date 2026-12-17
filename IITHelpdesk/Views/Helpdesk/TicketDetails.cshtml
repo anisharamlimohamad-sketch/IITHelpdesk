@@ -76,7 +76,7 @@
         }
     }
 
-    string adminComment = null;
+    string? adminComment = null;
     foreach (var propName in new[] { "AdminComments", "AdminComment", "Remarks", "AdminRemarks" })
     {
         var prop = Model.GetType().GetProperty(propName);
@@ -87,7 +87,7 @@
         }
     }
 
-    string assignedTo = null;
+    string? assignedTo = null;
     foreach (var propName in new[] { "AssignedTo", "AssignedStaff", "TechnicianName" })
     {
         var prop = Model.GetType().GetProperty(propName);

@@ -1,0 +1,82 @@
+@using ItHelpdesk.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model ItHelpdesk.Controllers.AdminDashboardTuple
+
+<div class="tab-pane fade" id="mis-pane" role="tabpanel">
+    <div class="main-panel-card mt-3">
+        <div class="panel-header">
+            <div class="panel-title-group">
+                <span class="dot" style="width:10px; height:10px; background:var(--ink); border-radius:50%;"></span>
+                <h3>MIS Request List</h3>
+                <span class="badge-pill-soft">@(Model.MisRequests?.Count ?? 0) records</span>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="tbl" style="min-width:900px;">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">#</th>
+                        <th>REQUESTER ID</th>
+                        <th>DEPARTMENT</th>
+                        <th>REQUEST TYPE</th>
+                        <th>NEW HIRE NAME</th>
+                        <th>NEEDED DATE</th>
+                        <th>STATUS</th>
+                        <th style="width:160px;">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.MisRequests != null && Model.MisRequests.Any())
+                    {
+                        for (int i = 0; i < Model.MisRequests.Count; i++)
+                        {
+                            var mis = Model.MisRequests[i];
+                            var misStatus = mis.Status ?? "Pending";
+                            string statusCss = "st-pending";
+                            string iconCss = "fa-regular fa-clock";
+
+                            if (misStatus == "In Progress")
+                            {
+                                statusCss = "st-progress";
+                                iconCss = "fa-solid fa-spinner fa-spin-pulse";
+                            }
+                            else if (misStatus == "Approved" || misStatus == "Approve")
+                            {
+                                statusCss = "st-approved";
+                                iconCss = "fa-solid fa-check";
+                            }
+
+                            <tr>
+                                <td class="num">@(i + 1)</td>
+                                <td class="eid">@mis.RequesterEmployeeId</td>
+                                <td>@mis.Department</td>
+                                <td><span class="badge-asset-tag">@mis.RequestType</span></td>
+                                <td>@(string.IsNullOrEmpty(mis.NewHireName) ? "-" : mis.NewHireName)</td>
+                                <td>@mis.NeededDate.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <span class="st-req @statusCss"><i class="@iconCss"></i> @misStatus</span>
+                                </td>
+                                <td>
+                                    <form asp-action="UpdateMisStatus" method="post" class="act d-flex gap-2 align-items-center">
+                                        <input type="hidden" name="id" value="@mis.Id" />
+                                        <select name="status" class="select-status-custom">
+                                            <option selected="@(misStatus == "Pending" || misStatus == "New")">Pending</option>
+                                            <option selected="@(misStatus == "In Progress")">In Progress</option>
+                                            <option selected="@(misStatus == "Approved" || misStatus == "Approve")">Approved</option>
+                                        </select>
+                                        <button type="submit" class="btn-save-purple">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="8" class="text-center py-4 text-muted">No MIS equipment requests found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
