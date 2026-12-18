@@ -11,6 +11,13 @@ builder.Services.AddDbContext<HelpdeskDbContext>(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<HelpdeskDbContext>();
+    await db.Database.MigrateAsync();
+    await SupportFormFieldSeeder.SeedSupportFormFieldsAsync(db);
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

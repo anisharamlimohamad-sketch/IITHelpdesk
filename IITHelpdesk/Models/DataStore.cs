@@ -14,7 +14,7 @@ namespace ItHelpdesk.Models
                 AssetName = "NGKLT186",
                 Department = "Admin",
                 Section = "MIS",
-                Area = "Common Office Level 2",
+                Location = "Common Office Level 2",
                 Category = "Laptop",
                 ProblemDescription = "Battery problem",
                 Status = "New",

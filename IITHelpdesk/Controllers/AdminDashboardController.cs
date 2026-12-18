@@ -1,4 +1,6 @@
-﻿using ItHelpdesk.Data;
+﻿using System.Text.Json;
+using System.Text.RegularExpressions;
+using ItHelpdesk.Data;
 using ItHelpdesk.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -158,6 +160,181 @@ namespace ItHelpdesk.Controllers
             }
 
             return RedirectToAction("AdminDashboard", new { tab = "mis-requests" });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetSupportFormFields()
+        {
+            var fields = await _context.SupportFormFields
+                .OrderBy(field => field.SortOrder)
+                .ThenBy(field => field.Id)
+                .ToListAsync();
+
+            return Json(fields);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddSupportFormField([FromForm] SupportFormFieldInput input)
+        {
+            if (string.IsNullOrWhiteSpace(input.Label))
+            {
+                return BadRequest(new { message = "Label is required." });
+            }
+
+            var rawKey = string.IsNullOrWhiteSpace(input.FieldKey) ? input.Label : input.FieldKey;
+            var baseKey = Regex.Replace(rawKey.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "_").Trim('_');
+            if (string.IsNullOrEmpty(baseKey))
+            {
+                baseKey = "custom_field";
+            }
+
+            var candidateKey = baseKey;
+            var suffix = 1;
+            while (await _context.SupportFormFields.AnyAsync(field => field.FieldKey == candidateKey))
+            {
+                candidateKey = $"{baseKey}_{suffix++}";
+            }
+
+            var maxOrder = await _context.SupportFormFields
+                .Select(field => (int?)field.SortOrder)
+                .MaxAsync() ?? 0;
+
+            var field = new SupportFormField
+            {
+                FieldKey = candidateKey,
+                Label = input.Label.Trim(),
+                FieldType = NormalizeFieldType(input.FieldType),
+                Placeholder = string.IsNullOrWhiteSpace(input.Placeholder) ? null : input.Placeholder.Trim(),
+                OptionsJson = SerializeOptions(input.FieldType, input.OptionsCsv),
+                IsRequired = input.IsRequired,
+                IsActive = input.IsActive,
+                SortOrder = input.SortOrder > 0 ? input.SortOrder : maxOrder + 1,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.SupportFormFields.Add(field);
+            await _context.SaveChangesAsync();
+
+            return Ok(field);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateSupportFormField([FromForm] SupportFormFieldInput input)
+        {
+            var field = await _context.SupportFormFields.FindAsync(input.Id);
+            if (field == null)
+            {
+                return NotFound();
+            }
+
+            if (!string.IsNullOrWhiteSpace(input.Label))
+            {
+                field.Label = input.Label.Trim();
+            }
+
+            field.FieldType = NormalizeFieldType(input.FieldType);
+            field.Placeholder = string.IsNullOrWhiteSpace(input.Placeholder) ? null : input.Placeholder.Trim();
+            field.OptionsJson = SerializeOptions(input.FieldType, input.OptionsCsv);
+            field.IsRequired = input.IsRequired;
+            field.IsActive = input.IsActive;
+            if (input.SortOrder > 0)
+            {
+                field.SortOrder = input.SortOrder;
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(field);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleSupportFormField(int id)
+        {
+            var field = await _context.SupportFormFields.FindAsync(id);
+            if (field == null)
+            {
+                return NotFound();
+            }
+
+            field.IsActive = !field.IsActive;
+            await _context.SaveChangesAsync();
+
+            return Ok(new { id = field.Id, isActive = field.IsActive });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReorderSupportFormFields([FromBody] List<ReorderFieldItem> items)
+        {
+            if (items == null || items.Count == 0)
+            {
+                return BadRequest();
+            }
+
+            var ids = items.Select(item => item.Id).ToList();
+            var fields = await _context.SupportFormFields
+                .Where(field => ids.Contains(field.Id))
+                .ToListAsync();
+
+            foreach (var field in fields)
+            {
+                var match = items.FirstOrDefault(item => item.Id == field.Id);
+                if (match != null)
+                {
+                    field.SortOrder = match.SortOrder;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteSupportFormField(int id, bool hardDelete = false)
+        {
+            var field = await _context.SupportFormFields.FindAsync(id);
+            if (field == null)
+            {
+                return NotFound();
+            }
+
+            var hasAnswers = await _context.IncidentFieldAnswers.AnyAsync(answer => answer.FieldId == id);
+            if (!hardDelete || hasAnswers)
+            {
+                field.IsActive = false;
+                await _context.SaveChangesAsync();
+                return Ok(new { id = field.Id, deleted = false, isActive = false, reason = "soft_deleted" });
+            }
+
+            _context.SupportFormFields.Remove(field);
+            await _context.SaveChangesAsync();
+            return Ok(new { id = field.Id, deleted = true });
+        }
+
+        private static string NormalizeFieldType(string? type) => (type ?? "text").Trim().ToLowerInvariant() switch
+        {
+            "select" => "select",
+            "textarea" => "textarea",
+            "number" => "number",
+            _ => "text"
+        };
+
+        private static string? SerializeOptions(string? fieldType, string? optionsCsv)
+        {
+            if (!string.Equals(fieldType, "select", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            var options = (optionsCsv ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct()
+                .ToList();
+
+            return options.Count > 0 ? JsonSerializer.Serialize(options) : "[]";
         }
 
         [HttpPost]

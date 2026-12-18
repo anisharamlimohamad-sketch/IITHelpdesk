@@ -84,6 +84,37 @@ namespace ITHelpdesk.Migrations
                     b.ToTable("IncidentActionLogs");
                 });
 
+            modelBuilder.Entity("ItHelpdesk.Models.IncidentFieldAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("FieldId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IncidentId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IncidentReportViewModelId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FieldId");
+
+                    b.HasIndex("IncidentReportViewModelId");
+
+                    b.ToTable("IncidentFieldAnswers");
+                });
+
             modelBuilder.Entity("ItHelpdesk.Models.IncidentReportViewModel", b =>
                 {
                     b.Property<string>("Id")
@@ -95,7 +126,8 @@ namespace ITHelpdesk.Migrations
 
                     b.Property<string>("Area")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("UserCategory");
 
                     b.Property<string>("AssetName")
                         .IsRequired()
@@ -126,6 +158,11 @@ namespace ITHelpdesk.Migrations
                     b.Property<bool>("IsUrgent")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("Area");
+
                     b.Property<DateTime?>("PendingAt")
                         .HasColumnType("datetime2");
 
@@ -147,10 +184,6 @@ namespace ITHelpdesk.Migrations
                     b.Property<DateTime>("StatusChangedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("UserCategory")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.HasKey("Id");
 
                     b.ToTable("Incidents");
@@ -160,7 +193,7 @@ namespace ITHelpdesk.Migrations
                         {
                             Id = "1",
                             AdminComments = "",
-                            Area = "Common Office Level 2",
+                            Area = "",
                             AssetName = "NGKLT186",
                             AssignedTo = "",
                             Category = "Laptop",
@@ -168,11 +201,11 @@ namespace ITHelpdesk.Migrations
                             Department = "Admin",
                             EmployeeId = "TW00446",
                             IsUrgent = false,
+                            Location = "Common Office Level 2",
                             ProblemDescription = "Battery problem",
                             Section = "MIS",
                             Status = "New",
-                            StatusChangedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserCategory = ""
+                            StatusChangedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -256,6 +289,53 @@ namespace ITHelpdesk.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ItHelpdesk.Models.SupportFormField", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FieldKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("FieldType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("OptionsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Placeholder")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SupportFormFields");
+                });
+
             modelBuilder.Entity("ItHelpdesk.Models.IncidentActionLog", b =>
                 {
                     b.HasOne("ItHelpdesk.Models.IncidentReportViewModel", null)
@@ -265,9 +345,26 @@ namespace ITHelpdesk.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ItHelpdesk.Models.IncidentFieldAnswer", b =>
+                {
+                    b.HasOne("ItHelpdesk.Models.SupportFormField", "Field")
+                        .WithMany()
+                        .HasForeignKey("FieldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ItHelpdesk.Models.IncidentReportViewModel", null)
+                        .WithMany("FieldAnswers")
+                        .HasForeignKey("IncidentReportViewModelId");
+
+                    b.Navigation("Field");
+                });
+
             modelBuilder.Entity("ItHelpdesk.Models.IncidentReportViewModel", b =>
                 {
                     b.Navigation("ActionLogs");
+
+                    b.Navigation("FieldAnswers");
                 });
 #pragma warning restore 612, 618
         }

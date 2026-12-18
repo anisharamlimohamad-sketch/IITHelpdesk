@@ -15,7 +15,7 @@
 
     int GetPriorityTier(IncidentReportViewModel item)
     {
-        string category = (item.UserCategory ?? "").Trim();
+        string category = (item.Area ?? "").Trim();
         string status = (item.Status ?? "New").Trim();
         bool isProduction = string.Equals(category, "Production", StringComparison.OrdinalIgnoreCase);
 
@@ -82,9 +82,9 @@
                             var item = sortedIncidents[i];
                             var status = string.IsNullOrWhiteSpace(item.Status) ? "New" : item.Status;
                             var issueCategory = string.IsNullOrWhiteSpace(item.Category) ? "General" : item.Category;
-                            var userCategory = item.UserCategory?.Trim() ?? "";
+                            var area = item.Area?.Trim() ?? "";
                             var sm = statusMap.TryGetValue(status, out var found) ? found : statusMap["Pending"];
-                            bool isProdPriority = string.Equals(userCategory, "Production", StringComparison.OrdinalIgnoreCase)
+                            bool isProdPriority = string.Equals(area, "Production", StringComparison.OrdinalIgnoreCase)
                                 && !string.Equals(status, "Resolved", StringComparison.OrdinalIgnoreCase)
                                 && !string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase);
 
@@ -114,13 +114,13 @@
                                 <td>
                                     <div class="loc-meta d-flex flex-column align-items-start gap-1">
                                         <span class="fw-medium">@item.Department</span>
-                                        @if (string.Equals(userCategory, "Production", StringComparison.OrdinalIgnoreCase))
+                                        @if (string.Equals(area, "Production", StringComparison.OrdinalIgnoreCase))
                                         {
                                             <span class="user-cat-badge user-cat-production">
                                                 <i class="fa-solid fa-industry me-1"></i>Production
                                             </span>
                                         }
-                                        else if (string.Equals(userCategory, "Officer", StringComparison.OrdinalIgnoreCase))
+                                        else if (string.Equals(area, "Officer", StringComparison.OrdinalIgnoreCase))
                                         {
                                             <span class="user-cat-badge user-cat-officer">
                                                 <i class="fa-solid fa-user-tie me-1"></i>Officer

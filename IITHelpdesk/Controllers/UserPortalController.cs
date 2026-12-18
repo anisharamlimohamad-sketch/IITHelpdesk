@@ -49,6 +49,7 @@ namespace ItHelpdesk.Controllers
             }
 
             model.Id = $"{currentDate}-{nextNumber:D2}";
+            model.Area = model.Area?.Trim() ?? string.Empty;
             model.Status = string.IsNullOrWhiteSpace(model.Status) ? "New" : model.Status;
             model.AdminComments ??= "";
             model.ActionLogs = new List<IncidentActionLog>();

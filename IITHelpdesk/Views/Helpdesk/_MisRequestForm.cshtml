@@ -1,0 +1,583 @@
+        <!------------ MIS REQUEST FORM ------------------>
+        <!-- ========================================== -->
+        <div id="mis-form" class="form-container">
+            <div class="mf-head">
+                <div>
+                    <div class="logo"><i class="fa-solid fa-layer-group"></i></div>
+                    <div>
+                        <p class="org">NGK ELECTRONICS DEVICES (M) SDN. BHD.</p>
+                        <h1>MIS Request Form</h1>
+                        <p class="s">Fill in your application information, then tick every section you need. A matching section opens for each one.</p>
+                    </div>
+                </div>
+                <button type="button" class="back" data-back-dashboard>&larr; Back</button>
+            </div>
+
+            <form asp-controller="UserPortal" asp-action="SubmitMis" method="post" id="misMultiSectionForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="SelectedSectionsJson" id="SelectedSectionsJson" />
+                <input type="hidden" name="DynamicDetailsJson" id="DynamicDetailsJson" />
+
+                <!-- ============================================== -->
+                <!-- APPLICATION INFORMATION                        -->
+                <!-- ============================================== -->
+                <div class="block">
+                    <div class="bh">
+                        <div>
+                            <h3>Application information</h3>
+                            <p>Fields marked * are mandatory.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div>
+                            <label class="l">Name in full <b>*</b></label>
+                            <input type="text" name="FullName" data-req placeholder="E.g., Ahmad Bin Ali" value="">
+                        </div>
+                        <div>
+                            <label class="l">Emp. No. <b>*</b></label>
+                            <input type="text" name="RequesterEmployeeId" data-req placeholder="E.g., M001234" value="">
+                        </div>
+                        <div>
+                            <label class="l">Dept / Section <b>*</b></label>
+                            <select name="Department" data-req id="Department">
+                                <option value="">Select department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Production">Production</option>
+                                <option value="QA">QA</option>
+                                <option value="Purchasing">Purchasing / Store</option>
+                                <option value="Finance">Finance</option>
+                                <option value="HR">HR</option>
+                                <option value="Maintenance">Maintenance &amp; Facility</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="l">Position <b>*</b></label>
+                            <input type="text" name="Position" data-req placeholder="E.g., Engineer / Executive" value="">
+                        </div>
+                        <div>
+                            <label class="l">Ext / Contact <b>*</b></label>
+                            <input type="text" name="ContactNo" data-req placeholder="E.g., 311 or 012-3456789" value="">
+                        </div>
+                        <div>
+                            <label class="l">PC name</label>
+                            <input type="text" name="PcName" placeholder="E.g., NGKPC002" value="">
+                        </div>
+                        <div class="full">
+                            <label class="l">Company <b>*</b></label>
+                            <div class="opts">
+                                <label class="opt"><input type="radio" name="Company" data-req value="NGKMY" checked><span>NGKMY</span></label>
+                                <label class="opt"><input type="radio" name="Company" data-req value="NGKGT"><span>NGKGT</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION SELECTOR                               -->
+                <!-- ============================================== -->
+                <div class="block">
+                    <div class="bh">
+                        <div>
+                            <h3>What do you need?</h3>
+                            <p>Tick one or more sections. You can combine requests in one ticket.</p>
+                        </div>
+                        <span class="count" id="misCount">0 selected</span>
+                    </div>
+
+                    <div class="ticks">
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="EMAIL"><i class="fa-solid fa-envelope"></i><span>E-mail</span></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="MCFRAME"><i class="fa-solid fa-industry"></i><span>MC Frame</span></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="ONLINE"><i class="fa-solid fa-globe"></i><span>Online System Access</span></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="USB"><i class="fa-solid fa-plug"></i><span>USB Access</span></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="INTERNET"><i class="fa-solid fa-wifi"></i><span>Internet Access</span></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="PURCHASE"><i class="fa-solid fa-laptop"></i><span>MIS Purchase / Loan</span></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="MOBILE"><i class="fa-solid fa-mobile-screen"></i><span>Mobile Access</span><small>NGKGT only</small></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="COPILOT"><i class="fa-solid fa-wand-magic-sparkles"></i><span>M365 Copilot (Premium)</span></label>
+                        <label class="tick"><input class="section-toggle" type="checkbox" value="ASSET_RETURN_R03"><i class="fa-solid fa-user-minus"></i><span>Asset Return &amp; Update</span><small>R03</small></label>
+                    </div>
+
+                    <div class="chain hide" id="combinedApprovalBox">
+                        <i class="fa-solid fa-route"></i>
+                        <div>
+                            <small>Approval chain</small>
+                            <span id="combinedApprovalSteps"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 1: E-MAIL                              -->
+                <!-- ============================================== -->
+                <div id="sec-email" class="req-section hide" data-code="EMAIL">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-envelope"></i></div>
+                        <div class="t"><h4>Section 1: E-mail</h4><p>Outlook 365 and HCL Notes accounts</p></div>
+                        <span class="tag">1 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="full">
+                                <label class="l">Application <b>*</b></label>
+                                <div class="opts" data-reqgroup>
+                                    <label class="opt"><input type="checkbox" name="EMAIL_Application" class="sec-input" data-section="EMAIL" data-field="Application" value="Outlook 365 (email)"><span>Outlook 365 (email)</span></label>
+                                    <label class="opt"><input type="checkbox" name="EMAIL_Application" class="sec-input" data-section="EMAIL" data-field="Application" value="HCL Notes (Database)"><span>HCL Notes (Database)</span></label>
+                                </div>
+                            </div>
+                            <div class="full">
+                                <label class="l">Request for <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="EMAIL_RequestFor" class="sec-input" data-section="EMAIL" data-field="RequestFor" data-req value="New"><span>New</span></label>
+                                    <label class="opt"><input type="radio" name="EMAIL_RequestFor" class="sec-input" data-section="EMAIL" data-field="RequestFor" data-req value="Reset Password"><span>Reset Password</span></label>
+                                    <label class="opt"><input type="radio" name="EMAIL_RequestFor" class="sec-input" data-section="EMAIL" data-field="RequestFor" data-req value="Deactivate"><span>Deactivate</span></label>
+                                    <label class="opt"><input type="radio" name="EMAIL_RequestFor" class="sec-input" data-section="EMAIL" data-field="RequestFor" data-req value="Modify"><span>Modify</span></label>
+                                </div>
+                            </div>
+                            <div class="full">
+                                <label class="l">Access level <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="EMAIL_AccessLevel" class="sec-input" data-section="EMAIL" data-field="AccessLevel" data-req value="External"><span>External</span></label>
+                                    <label class="opt"><input type="radio" name="EMAIL_AccessLevel" class="sec-input" data-section="EMAIL" data-field="AccessLevel" data-req value="Internal Only"><span>Internal Only</span></label>
+                                </div>
+                                <span class="hint">Auto CC to HOD if external e-mail</span>
+                            </div>
+                            <div data-when="EMAIL_AccessLevel=External">
+                                <label class="l">External e-mail address (prefix) <b>*</b></label>
+                                <input type="text" name="EMAIL_ExternalEmail" class="sec-input" data-section="EMAIL" data-field="ExternalEmail" data-req placeholder="name" value="">
+                                <span class="hint">Full address will be name@ngkmy.com (subject to approval)</span>
+                            </div>
+                            <div class="full">
+                                <label class="l">Applicant superior <b>*</b></label>
+                                <input type="text" name="EMAIL_ApplicantSuperior" class="sec-input" data-section="EMAIL" data-field="ApplicantSuperior" data-req placeholder="Superior name (as in Genesis)" value="">
+                            </div>
+                            <div>
+                                <label class="l">Change boss</label>
+                                <input type="text" name="EMAIL_ChangeBoss" class="sec-input" data-section="EMAIL" data-field="ChangeBoss" placeholder="New superior (if applicable)" value="">
+                            </div>
+                            <div>
+                                <label class="l">Transfer to dept</label>
+                                <input type="text" name="EMAIL_TransferToDept" class="sec-input" data-section="EMAIL" data-field="TransferToDept" placeholder="Department (if applicable)" value="">
+                            </div>
+                            <div class="full">
+                                <label class="l">Agreement for using e-mail account <b>*</b></label>
+                                <div class="opts" data-reqgroup>
+                                    <label class="opt"><input type="checkbox" name="EMAIL_Agreement" class="sec-input" data-section="EMAIL" data-field="Agreement" value="I have read and agree to the Agreement for Using Email Account"><span>I have read and agree to the Agreement for Using Email Account</span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 2: MC FRAME                            -->
+                <!-- ============================================== -->
+                <div id="sec-mcframe" class="req-section hide" data-code="MCFRAME">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-industry"></i></div>
+                        <div class="t"><h4>Section 2: MC Frame</h4><p>ID registration, removal and password reset</p></div>
+                        <span class="tag">2 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="sub-h full">Tick type of system</div>
+                            <div class="full">
+                                <label class="l">Type of system <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="MCFRAME_Type" class="sec-input" data-section="MCFRAME" data-field="Type" data-req value="MC Frame ID Register"><span>MC Frame ID Register</span></label>
+                                    <label class="opt"><input type="radio" name="MCFRAME_Type" class="sec-input" data-section="MCFRAME" data-field="Type" data-req value="MC Frame ID Remove"><span>MC Frame ID Remove</span></label>
+                                    <label class="opt"><input type="radio" name="MCFRAME_Type" class="sec-input" data-section="MCFRAME" data-field="Type" data-req value="Password Reset"><span>Password Reset</span></label>
+                                </div>
+                            </div>
+                            <div class="sub-h full">Access option &amp; level</div>
+                            <div class="full">
+                                <label class="l">Access option <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="MCFRAME_Access" class="sec-input" data-section="MCFRAME" data-field="Access" data-req value="User ID (Personal)"><span>User ID (Personal)</span></label>
+                                    <label class="opt"><input type="radio" name="MCFRAME_Access" class="sec-input" data-section="MCFRAME" data-field="Access" data-req value="Only request person CD (ID Share)"><span>Only request person CD (ID Share)</span></label>
+                                </div>
+                            </div>
+                            <div data-when="MCFRAME_Access=User ID (Personal)">
+                                <label class="l">Same setting as Mr./Mrs <b>*</b></label>
+                                <input type="text" name="MCFRAME_SameSettingAs" class="sec-input" data-section="MCFRAME" data-field="SameSettingAs" data-req placeholder="Colleague name" value="">
+                                <span class="hint">Example: your superior or colleague</span>
+                            </div>
+                            <div data-when="MCFRAME_Access=User ID (Personal)">
+                                <label class="l">Emp. No. <b>*</b></label>
+                                <input type="text" name="MCFRAME_SameSettingEmpNo" class="sec-input" data-section="MCFRAME" data-field="SameSettingEmpNo" data-req placeholder="E.g., M001234" value="">
+                            </div>
+                            <div class="full" data-when="MCFRAME_Access=Only request person CD (ID Share)">
+                                <label class="l">Describe your Group ID <b>*</b></label>
+                                <input type="text" name="MCFRAME_GroupId" class="sec-input" data-section="MCFRAME" data-field="GroupId" data-req placeholder="E.g., NGKMYQA1" value="">
+                                <span class="hint">For Group ID reference, use a colleague in the same department. Example: NGKMYDCB1, NGKMYQA1</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 3: ONLINE SYSTEM ACCESS                -->
+                <!-- ============================================== -->
+                <div id="sec-online" class="req-section hide" data-code="ONLINE">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-globe"></i></div>
+                        <div class="t"><h4>Section 3: Online system access</h4><p>SAPB1, KARUWAZA, ePR, HRME, NAS and VPN</p></div>
+                        <span class="tag">3 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="sub-h full">Tick type of any system<span>Specific SAPB1 is for Admin User only</span></div>
+                            <div class="full">
+                                <label class="l">System <b>*</b></label>
+                                <div class="opts" data-reqgroup>
+                                    <label class="opt"><input type="checkbox" name="ONLINE_Systems" class="sec-input" data-section="ONLINE" data-field="Systems" value="SAPB1"><span>SAPB1</span></label>
+                                    <label class="opt"><input type="checkbox" name="ONLINE_Systems" class="sec-input" data-section="ONLINE" data-field="Systems" value="KARUWAZA"><span>KARUWAZA</span></label>
+                                    <label class="opt"><input type="checkbox" name="ONLINE_Systems" class="sec-input" data-section="ONLINE" data-field="Systems" value="ePR"><span>ePR</span></label>
+                                    <label class="opt"><input type="checkbox" name="ONLINE_Systems" class="sec-input" data-section="ONLINE" data-field="Systems" value="HRME"><span>HRME</span></label>
+                                    <label class="opt"><input type="checkbox" name="ONLINE_Systems" class="sec-input" data-section="ONLINE" data-field="Systems" value="NAS (Share Folder)"><span>NAS (Share Folder)</span></label>
+                                    <label class="opt"><input type="checkbox" name="ONLINE_Systems" class="sec-input" data-section="ONLINE" data-field="Systems" value="VPN (WFH Only)"><span>VPN (WFH Only)</span></label>
+                                </div>
+                            </div>
+
+                            <div class="note full" data-when="ONLINE_Systems=SAPB1|ePR">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span><b>SAPB1 / ePR rule:</b> After Department approval, MIS takes over for <b>Purchasing PIC approval</b> before MIS closes &amp; completes the request.</span>
+                            </div>
+
+                            <div class="note full" data-when="ONLINE_Systems=HRME">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span><b>HRME rule:</b> MIS cannot proceed without <b>HR approval</b> first.</span>
+                            </div>
+
+                            <div class="panel full" data-when="ONLINE_Systems=SAPB1|KARUWAZA|ePR">
+                                <p class="pt">Dept cost center &amp; GL account</p>
+                                <div class="grid">
+                                    <div><label class="l">Cost center <b>*</b></label><input type="text" name="ONLINE_CostCenter" class="sec-input" data-section="ONLINE" data-field="CostCenter" data-req placeholder="E.g., NGKMY26000" value=""></div>
+                                    <div><label class="l">GL account <b>*</b></label><input type="text" name="ONLINE_GlAccount" class="sec-input" data-section="ONLINE" data-field="GlAccount" data-req placeholder="GL account no." value=""></div>
+                                    <div><label class="l">Dept <b>*</b></label><input type="text" name="ONLINE_Dept" class="sec-input" data-section="ONLINE" data-field="Dept" data-req placeholder="Department" value=""></div>
+                                </div>
+                            </div>
+
+                            <div class="panel full" data-when="ONLINE_Systems=NAS (Share Folder)">
+                                <p class="pt">Specify folder(s) you need for your department</p>
+                                <div id="deptNasFolderOptions" class="opts" style="margin-bottom:14px;"></div>
+                                <div class="grid">
+                                    <div class="full"><label class="l">1) <b>*</b></label><input type="text" name="ONLINE_NasFolder1" class="sec-input" data-section="ONLINE" data-field="NasFolder1" data-req placeholder="Folder path" value=""></div>
+                                    <div class="full"><label class="l">2)</label><input type="text" name="ONLINE_NasFolder2" class="sec-input" data-section="ONLINE" data-field="NasFolder2" placeholder="Folder path" value=""></div>
+                                    <div class="full"><label class="l">3)</label><input type="text" name="ONLINE_NasFolder3" class="sec-input" data-section="ONLINE" data-field="NasFolder3" placeholder="Folder path" value=""></div>
+                                    <div class="full"><label class="l">4)</label><input type="text" name="ONLINE_NasFolder4" class="sec-input" data-section="ONLINE" data-field="NasFolder4" placeholder="Folder path" value=""></div>
+                                    <div class="full"><label class="l">5)</label><input type="text" name="ONLINE_NasFolder5" class="sec-input" data-section="ONLINE" data-field="NasFolder5" placeholder="Folder path" value=""></div>
+                                </div>
+                            </div>
+
+                            <div class="panel full" data-when="ONLINE_Systems=VPN (WFH Only)">
+                                <div class="grid">
+                                    <div>
+                                        <label class="l">VPN user ID <b>*</b></label>
+                                        <input type="text" name="ONLINE_VpnId" class="sec-input" data-section="ONLINE" data-field="VpnId" data-req placeholder="NGKMY26000" value="NGKMY">
+                                        <span class="hint">Example: NGKMY26000</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-h full">Access option &amp; level</div>
+                            <div class="full">
+                                <label class="l">Request for <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="ONLINE_RequestFor" class="sec-input" data-section="ONLINE" data-field="RequestFor" data-req value="New"><span>New</span></label>
+                                    <label class="opt"><input type="radio" name="ONLINE_RequestFor" class="sec-input" data-section="ONLINE" data-field="RequestFor" data-req value="Delete / Deactivate"><span>Delete / Deactivate</span></label>
+                                </div>
+                            </div>
+                            <div class="full">
+                                <label class="l">Remarks (change / deactivate only)</label>
+                                <textarea rows="3" name="ONLINE_Remarks" class="sec-input" data-section="ONLINE" data-field="Remarks" placeholder="Example: 1. QA &amp; 2. Manufacturing"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 4: USB ACCESS                          -->
+                <!-- ============================================== -->
+                <div id="sec-usb" class="req-section hide" data-code="USB">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-plug"></i></div>
+                        <div class="t"><h4>Section 4: USB access</h4><p>Enable or disable USB and media devices</p></div>
+                        <span class="tag">4 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="full">
+                                <label class="l">Purpose / justification <b>*</b></label>
+                                <textarea rows="3" name="USB_Purpose" class="sec-input" data-section="USB" data-field="Purpose" data-req placeholder="Why is USB access needed?"></textarea>
+                            </div>
+                            <div class="sub-h full">Access option &amp; level</div>
+                            <div class="full">
+                                <label class="l">Request for Enable</label>
+                            </div>
+                            <div class="full">
+                                <label class="l">Devices type <b>*</b></label>
+                                <div class="opts" data-reqgroup>
+                                    <label class="opt"><input type="checkbox" name="USB_Devices" class="sec-input" data-section="USB" data-field="Devices" value="CD-DVD"><span>Portable Storage</span></label>
+                                    <label class="opt"><input type="checkbox" name="USB_Devices" class="sec-input" data-section="USB" data-field="Devices" value="Memory Card"><span>Memory Card</span></label>
+                                    <label class="opt"><input type="checkbox" name="USB_Devices" class="sec-input" data-section="USB" data-field="Devices" value="USB Port"><span>USB Port</span></label>
+                                    <label class="opt"><input type="checkbox" name="USB_Devices" class="sec-input" data-section="USB" data-field="Devices" value="Pendrive"><span>Pendrive</span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 5: INTERNET ACCESS                     -->
+                <!-- ============================================== -->
+                <div id="sec-internet" class="req-section hide" data-code="INTERNET">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-wifi"></i></div>
+                        <div class="t"><h4>Section 5: Internet access</h4><p>New or changed internet access</p></div>
+                        <span class="tag">5 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="full">
+                                <label class="l">Requirement details <b>*</b></label>
+                                <textarea rows="3" name="INTERNET_Details" class="sec-input" data-section="INTERNET" data-field="Details" data-req placeholder="Describe the internet access you need"></textarea>
+                            </div>
+                            <div class="sub-h full">Access option &amp; level</div>
+                            <div class="full">
+                                <label class="l">Request for <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="INTERNET_RequestFor" class="sec-input" data-section="INTERNET" data-field="RequestFor" data-req value="New"><span>New</span></label>
+                                    <label class="opt"><input type="radio" name="INTERNET_RequestFor" class="sec-input" data-section="INTERNET" data-field="RequestFor" data-req value="Change"><span>Change</span></label>
+                                </div>
+                            </div>
+                            <div class="lock full">
+                                <div class="lock-h"><b><i class="fa-solid fa-lock"></i> For MIS dept use</b><small>Completed by MIS</small></div>
+                                <div class="grid">
+                                    <div class="full">
+                                        <label class="l">Internet access</label>
+                                        <div class="opts">
+                                            <label class="opt"><input type="radio" disabled value="NGK Limited User"><span>NGK Limited User</span></label>
+                                            <label class="opt"><input type="radio" disabled value="NGK Internet User"><span>NGK Internet User</span></label>
+                                            <label class="opt"><input type="radio" disabled value="NGK Guest"><span>NGK Guest</span></label>
+                                        </div>
+                                    </div>
+                                    <div><label class="l">Duration (days)</label><input type="text" disabled placeholder="days" value=""></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 6: MIS PURCHASE / LOAN                 -->
+                <!-- ============================================== -->
+                <div id="sec-purchase" class="req-section hide" data-code="PURCHASE">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-laptop"></i></div>
+                        <div class="t"><h4>Section 6: MIS purchase / loan</h4><p>PC, laptop, network, printer &amp; accessories</p></div>
+                        <span class="tag">6 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="full">
+                                <label class="l">Requirement details <b>*</b></label>
+                                <div class="opts" data-reqgroup>
+                                    <label class="opt"><input type="checkbox" name="PURCHASE_Items" class="sec-input" data-section="PURCHASE" data-field="Items" value="Desktop PC"><span>Desktop PC</span></label>
+                                    <label class="opt"><input type="checkbox" name="PURCHASE_Items" class="sec-input" data-section="PURCHASE" data-field="Items" value="Laptop PC"><span>Laptop PC</span></label>
+                                    <label class="opt"><input type="checkbox" name="PURCHASE_Items" class="sec-input" data-section="PURCHASE" data-field="Items" value="Others"><span>Others</span></label>
+                                </div>
+                            </div>
+                            <div class="full" data-when="PURCHASE_Items=Others">
+                                <label class="l">Specify other item <b>*</b></label>
+                                <input type="text" name="PURCHASE_OtherItem" class="sec-input" data-section="PURCHASE" data-field="OtherItem" data-req placeholder="Network, printer, accessories..." value="">
+                            </div>
+                            <div class="full">
+                                <label class="l">Purpose / justification <b>*</b></label>
+                                <textarea rows="3" name="PURCHASE_Purpose" class="sec-input" data-section="PURCHASE" data-field="Purpose" data-req placeholder="Why is this needed?"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 7: MOBILE ACCESS                       -->
+                <!-- ============================================== -->
+                <div id="sec-mobile" class="req-section hide" data-code="MOBILE">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-mobile-screen"></i></div>
+                        <div class="t"><h4>Section 7: Mobile access</h4><p>NGKGT only</p></div>
+                        <span class="tag">7 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="note full"><i class="fa-solid fa-circle-info"></i><span><b>Reminder:</b> only NGKGT needs to request, authorized by VP / President.</span></div>
+                            <div class="full">
+                                <label class="l">Purpose / justification <b>*</b></label>
+                                <textarea rows="3" name="MOBILE_Purpose" class="sec-input" data-section="MOBILE" data-field="Purpose" data-req placeholder="Why is mobile access needed?"></textarea>
+                            </div>
+                            <div class="sub-h full">Access option &amp; level</div>
+                            <div class="full">
+                                <label class="l">Type of device <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="MOBILE_DeviceType" class="sec-input" data-section="MOBILE" data-field="DeviceType" data-req value="iPhone"><span>iPhone</span></label>
+                                    <label class="opt"><input type="radio" name="MOBILE_DeviceType" class="sec-input" data-section="MOBILE" data-field="DeviceType" data-req value="Android"><span>Android</span></label>
+                                    <label class="opt"><input type="radio" name="MOBILE_DeviceType" class="sec-input" data-section="MOBILE" data-field="DeviceType" data-req value="Notebook"><span>Notebook</span></label>
+                                </div>
+                            </div>
+                            <div class="full">
+                                <label class="l">Device&#x27;s MAC address <b>*</b></label>
+                                <input type="text" name="MOBILE_MacAddress" class="sec-input" data-section="MOBILE" data-field="MacAddress" data-req placeholder="AA:BB:CC:DD:EE:FF" value="">
+                            </div>
+                            <div class="full">
+                                <label class="l">Request for <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="MOBILE_RequestFor" class="sec-input" data-section="MOBILE" data-field="RequestFor" data-req value="New"><span>New</span></label>
+                                    <label class="opt"><input type="radio" name="MOBILE_RequestFor" class="sec-input" data-section="MOBILE" data-field="RequestFor" data-req value="Change"><span>Change</span></label>
+                                    <label class="opt"><input type="radio" name="MOBILE_RequestFor" class="sec-input" data-section="MOBILE" data-field="RequestFor" data-req value="Delete"><span>Delete</span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 8: MICROSOFT 365 COPILOT (PREMIUM)     -->
+                <!-- ============================================== -->
+                <div id="sec-copilot" class="req-section hide" data-code="COPILOT">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <div class="t"><h4>Section 8: Microsoft 365 Copilot (Premium)</h4><p>Licence request or removal</p></div>
+                        <span class="tag">8 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div>
+                                <label class="l">Cost center <b>*</b></label>
+                                <input type="text" name="COPILOT_CostCenter" class="sec-input" data-section="COPILOT" data-field="CostCenter" data-req placeholder="E.g., CC-MIS-01" value="">
+                            </div>
+                            <div>
+                                <label class="l">AD ID <b>*</b></label>
+                                <input type="text" name="COPILOT_AdId" class="sec-input" data-section="COPILOT" data-field="AdId" data-req placeholder="NGKMY26000" value="NGKMY">
+                                <span class="hint">Example: NGKMY26000</span>
+                            </div>
+                            <div class="full">
+                                <label class="l">Requirement details <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="COPILOT_RequestFor" class="sec-input" data-section="COPILOT" data-field="RequestFor" data-req value="New"><span>New</span></label>
+                                    <label class="opt"><input type="radio" name="COPILOT_RequestFor" class="sec-input" data-section="COPILOT" data-field="RequestFor" data-req value="Delete / Deactivate"><span>Delete / Deactivate</span></label>
+                                </div>
+                            </div>
+                            <div class="full">
+                                <label class="l">Purpose / justification <b>*</b></label>
+                                <textarea rows="3" name="COPILOT_Purpose" class="sec-input" data-section="COPILOT" data-field="Purpose" data-req placeholder="Describe how Copilot will be used for work"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 9: ASSET RETURN & ACCOUNT UPDATE (R03) -->
+                <!-- ============================================== -->
+                <div id="sec-r03" class="req-section hide" data-code="ASSET_RETURN_R03">
+                    <div class="sh">
+                        <div class="ico"><i class="fa-solid fa-user-minus"></i></div>
+                        <div class="t"><h4>Section 9: MIS Asset Return &amp; User Account Update (R03)</h4><p>Account deactivation, superior verification &amp; company asset return</p></div>
+                        <span class="tag">9 of 9</span>
+                    </div>
+                    <div class="sb">
+                        <div class="grid">
+                            <div class="full">
+                                <label class="l">Type of updates <b>*</b></label>
+                                <div class="opts">
+                                    <label class="opt"><input type="radio" name="R03_UpdateType" class="sec-input" data-section="ASSET_RETURN_R03" data-field="UpdateType" data-req value="Resignation"><span>Resignation</span></label>
+                                    <label class="opt"><input type="radio" name="R03_UpdateType" class="sec-input" data-section="ASSET_RETURN_R03" data-field="UpdateType" data-req value="Retirement"><span>Retirement</span></label>
+                                    <label class="opt"><input type="radio" name="R03_UpdateType" class="sec-input" data-section="ASSET_RETURN_R03" data-field="UpdateType" data-req value="New Superior"><span>New Superior</span></label>
+                                    <label class="opt"><input type="radio" name="R03_UpdateType" class="sec-input" data-section="ASSET_RETURN_R03" data-field="UpdateType" data-req value="Transfer"><span>Transfer</span></label>
+                                    <label class="opt"><input type="radio" name="R03_UpdateType" class="sec-input" data-section="ASSET_RETURN_R03" data-field="UpdateType" data-req value="Others"><span>Others</span></label>
+                                </div>
+                            </div>
+                            <div class="full" data-when="R03_UpdateType=Others">
+                                <label class="l">Specify other update <b>*</b></label>
+                                <input type="text" name="R03_OtherUpdate" class="sec-input" data-section="ASSET_RETURN_R03" data-field="OtherUpdate" data-req placeholder="Specify update type" value="">
+                            </div>
+                            <div>
+                                <label class="l">Email address</label>
+                                <input type="text" name="R03_EmailAddress" class="sec-input" data-section="ASSET_RETURN_R03" data-field="EmailAddress" placeholder="name@ngkmy.com" value="">
+                            </div>
+                            <div>
+                                <label class="l">Cost centre</label>
+                                <input type="text" name="R03_CostCentre" class="sec-input" data-section="ASSET_RETURN_R03" data-field="CostCentre" placeholder="Cost centre" value="">
+                            </div>
+                            <div>
+                                <label class="l">Current reporting superior <b>*</b></label>
+                                <input type="text" name="R03_CurrentSuperior" class="sec-input" data-section="ASSET_RETURN_R03" data-field="CurrentSuperior" data-req placeholder="Current superior name" value="">
+                            </div>
+                            <div>
+                                <label class="l">New reporting superior</label>
+                                <input type="text" name="R03_NewSuperior" class="sec-input" data-section="ASSET_RETURN_R03" data-field="NewSuperior" placeholder="New superior (if applicable)" value="">
+                            </div>
+
+                            <div class="panel full">
+                                <p class="pt">User account deactivation</p>
+                                <div class="opts" style="margin-bottom:14px;">
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="Outlook Email"><span>Outlook Email</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="HCL Notes"><span>HCL Notes</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="MC Frame"><span>MC Frame</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="SAPB1"><span>SAPB1</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="VPN"><span>VPN</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="ePR"><span>ePR</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="HRMS (ESS)"><span>HRMS (ESS)</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="NAS (Shared Folder)"><span>NAS (Shared Folder)</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_DeactivateAccounts" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateAccounts" value="Internet Access"><span>Internet Access</span></label>
+                                </div>
+                                <div class="grid">
+                                    <div><label class="l">Requested deactivate date</label><input type="date" name="R03_DeactivateDate" class="sec-input" data-section="ASSET_RETURN_R03" data-field="DeactivateDate" value=""></div>
+                                    <div><label class="l">Others (specify)</label><input type="text" name="R03_OtherAccount" class="sec-input" data-section="ASSET_RETURN_R03" data-field="OtherAccount" placeholder="Other system" value=""></div>
+                                </div>
+                            </div>
+
+                            <div class="full">
+                                <label class="l">Acknowledgement &amp; declaration by employee <b>*</b></label>
+                                <div class="opts" data-reqgroup>
+                                    <label class="opt"><input type="checkbox" name="R03_Declaration" class="sec-input" data-section="ASSET_RETURN_R03" data-field="Declaration" value="Returned company assets"><span>Returned company assets</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_Declaration" class="sec-input" data-section="ASSET_RETURN_R03" data-field="Declaration" value="Requested user account deactivation"><span>Requested user account deactivation</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_Declaration" class="sec-input" data-section="ASSET_RETURN_R03" data-field="Declaration" value="Requested user account update"><span>Requested user account update</span></label>
+                                    <label class="opt"><input type="checkbox" name="R03_Declaration" class="sec-input" data-section="ASSET_RETURN_R03" data-field="Declaration" value="Backed up files (PC ready for formatting)"><span>Backed up files (PC ready for formatting)</span></label>
+                                </div>
+                            </div>
+
+                            <div class="lock full">
+                                <div class="lock-h"><b><i class="fa-solid fa-lock"></i> Company asset return (For MIS use only)</b><small>Completed by MIS</small></div>
+                                <div class="grid">
+                                    <div class="full">
+                                        <div class="opts">
+                                            <label class="opt"><input type="checkbox" disabled><span>Notebook</span></label>
+                                            <label class="opt"><input type="checkbox" disabled><span>Monitor</span></label>
+                                            <label class="opt"><input type="checkbox" disabled><span>Notebook Adapter</span></label>
+                                            <label class="opt"><input type="checkbox" disabled><span>Pen Drive</span></label>
+                                            <label class="opt"><input type="checkbox" disabled><span>Backpack</span></label>
+                                            <label class="opt"><input type="checkbox" disabled><span>Wireless Mouse</span></label>
+                                            <label class="opt"><input type="checkbox" disabled><span>Desktop</span></label>
+                                        </div>
+                                    </div>
+                                    <div><label class="l">Asset No. / Remarks</label><input type="text" disabled placeholder="Completed by MIS" value=""></div>
+                                    <div><label class="l">Handled by / Approved by</label><input type="text" disabled placeholder="Completed by MIS" value=""></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note foot-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span><b>Important:</b> the approval must be through an online signature in the HCL Notes Database.</span>
+                </div>
+
+                <div class="act">
+                    <p><b>*</b> Mandatory field</p>
+                    <button type="submit" class="sub"><span>Submit MIS request</span><i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ========================================== -->

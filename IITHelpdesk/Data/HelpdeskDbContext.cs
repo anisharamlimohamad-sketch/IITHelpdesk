@@ -14,6 +14,8 @@ namespace ItHelpdesk.Data
         public DbSet<MisRequestViewModel> MisRequests { get; set; }
         public DbSet<IncidentActionLog> IncidentActionLogs { get; set; }
         public DbSet<Announcement> Announcements { get; set; }
+        public DbSet<SupportFormField> SupportFormFields { get; set; }
+        public DbSet<IncidentFieldAnswer> IncidentFieldAnswers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -33,6 +35,7 @@ namespace ItHelpdesk.Data
                     AssetName = i.AssetName,
                     Department = i.Department,
                     Section = i.Section,
+                    Location = i.Location,
                     Area = i.Area,
                     Category = i.Category,
                     IsUrgent = i.IsUrgent,
@@ -40,7 +43,6 @@ namespace ItHelpdesk.Data
                     Status = i.Status,
                     CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified),
                     StatusChangedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                    UserCategory = i.UserCategory,
                     AdminComments = i.AdminComments
                 })
                 .ToArray();
