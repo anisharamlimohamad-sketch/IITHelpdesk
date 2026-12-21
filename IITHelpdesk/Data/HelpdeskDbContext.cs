@@ -35,7 +35,6 @@ namespace ItHelpdesk.Data
                     AssetName = i.AssetName,
                     Department = i.Department,
                     Section = i.Section,
-                    Location = i.Location,
                     Area = i.Area,
                     Category = i.Category,
                     IsUrgent = i.IsUrgent,

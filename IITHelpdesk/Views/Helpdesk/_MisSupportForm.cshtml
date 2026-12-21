@@ -1,91 +1,236 @@
-        <!------------- MIS SUPPORT FORM ----------------->
-        <!-- ========================================== -->
+@using System.Text.Json
+@using ItHelpdesk.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
-        <div id="incident-form" class="form-container">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div class="d-flex align-items-center gap-3">
-                   <div class="icon-box icon-red mb-0" style="width: 52px; height: 52px;">
-                   <i class="fa-solid fa-wrench"></i>
-                   </div>
-                   <h2 class="fw-bold text-dark mb-0">MIS Support Ticket</h2>
-                </div>
-                <button type="button" class="btn btn-back-pill" data-back-dashboard>
-                    <i class="fa-solid fa-arrow-left me-1"></i> Back
-                </button>
+@{
+    var allFields = ViewBag.SupportFormFields as List<SupportFormField> ?? new List<SupportFormField>();
+
+    var orderedFields = allFields
+        .Where(f => f.IsActive)
+        .OrderBy(f => f.SortOrder)
+        .ThenBy(f => f.Id)
+        .ToList();
+
+    List<string> GetOptions(SupportFormField? field, List<string> fallback)
+    {
+        if (field == null || string.IsNullOrWhiteSpace(field.OptionsJson))
+            return fallback;
+
+        try
+        {
+            var parsed = JsonSerializer.Deserialize<List<string>>(field.OptionsJson);
+            return (parsed != null && parsed.Count > 0) ? parsed : fallback;
+        }
+        catch
+        {
+            return fallback;
+        }
+    }
+
+    int extraIdx = 0;
+}
+
+<!-- ========================================== -->
+<!------------- MIS SUPPORT FORM ----------------->
+<!-- ========================================== -->
+
+<div id="incident-form" class="form-container">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icon-box icon-red mb-0" style="width: 52px; height: 52px;">
+                <i class="fa-solid fa-wrench"></i>
             </div>
+            <h2 class="fw-bold text-dark mb-0">MIS Support Ticket</h2>
+        </div>
+        <button type="button" class="btn btn-back-pill" data-back-dashboard>
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </button>
+    </div>
 
-            <p class="text-muted mb-4 pb-2" style="margin-left: 68px;">
-                Fill the details and MIS team will review your request.
-            </p>
+    <p class="text-muted mb-4 pb-2" style="margin-left: 68px;">
+        Fill the details and MIS team will review your request.
+    </p>
 
-            <form asp-controller="UserPortal" asp-action="SubmitIncident" method="post">
-                @Html.AntiForgeryToken()
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold text-dark mb-2">Employee ID</label>
+    <form asp-controller="UserPortal" asp-action="SubmitIncident" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4 mb-4">
+            @foreach (var field in orderedFields)
+            {
+                var key = (field.FieldKey ?? "").Trim().ToLowerInvariant();
+                var type = (field.FieldType ?? "text").Trim().ToLowerInvariant();
+                var isFull = key == "problem_description" || type == "textarea";
+                var label = string.IsNullOrWhiteSpace(field.Label) ? key : field.Label;
+                var placeholder = field.Placeholder ?? "";
+
+                <div class="@(isFull ? "col-12" : "col-md-6")">
+                    @if (key == "employee_id")
+                    {
+                        <label for="EmployeeId" class="form-label fw-bold text-dark mb-2">
+                            @label
+                            @if (field.IsRequired)
+                            {
+                                <span class="text-danger">*</span>
+                            }
+                        </label>
                         <div class="input-group-custom">
                             <i class="fa-solid fa-id-card-clip input-icon"></i>
-                            <input type="text" name="EmployeeId" class="form-control form-control-custom" placeholder="E.g., MW12345" required />
+                            <input type="text" id="EmployeeId" name="EmployeeId"
+                                   class="form-control form-control-custom"
+                                   placeholder="@(string.IsNullOrWhiteSpace(placeholder) ? "E.g., MW12345" : placeholder)"
+                            @(field.IsRequired ? "required" : null) />
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold text-dark mb-2">Asset Name</label>
+                    }
+                    else if (key == "asset_name")
+                    {
+                        <label for="AssetName" class="form-label fw-bold text-dark mb-2">
+                            @label
+                            @if (field.IsRequired)
+                            {
+                                <span class="text-danger">*</span>
+                            }
+                        </label>
                         <div class="input-group-custom">
                             <i class="fa-solid fa-desktop input-icon"></i>
-                            <input type="text" name="AssetName" class="form-control form-control-custom" placeholder="E.g., NGKPC000" required />
+                            <input type="text" id="AssetName" name="AssetName"
+                                   class="form-control form-control-custom"
+                                   placeholder="@(string.IsNullOrWhiteSpace(placeholder) ? "E.g., NGKPC000" : placeholder)"
+                            @(field.IsRequired ? "required" : null) />
                         </div>
-                    </div>
-                </div>
-
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold text-dark mb-2">Department</label>
+                    }
+                    else if (key == "department")
+                    {
+                        <label for="Department" class="form-label fw-bold text-dark mb-2">
+                            @label
+                            @if (field.IsRequired)
+                            {
+                                <span class="text-danger">*</span>
+                            }
+                        </label>
                         <div class="input-group-custom">
                             <i class="fa-solid fa-building input-icon"></i>
-                            <input type="text" name="Department" class="form-control form-control-custom" placeholder="Finance" required />
+                            <input type="text" id="Department" name="Department"
+                                   class="form-control form-control-custom"
+                                   placeholder="@(string.IsNullOrWhiteSpace(placeholder) ? "Finance" : placeholder)"
+                            @(field.IsRequired ? "required" : null) />
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold text-dark mb-2">Area</label>
+                    }
+                    else if (key == "area")
+                    {
+                        var areaOptions = GetOptions(field, new List<string> { "Officer", "Production" });
+                        <label for="areaSelect" class="form-label fw-bold text-dark mb-2">
+                            @label
+                            @if (field.IsRequired)
+                            {
+                                <span class="text-danger">*</span>
+                            }
+                        </label>
                         <div class="input-group-custom">
                             <i class="fa-solid fa-users input-icon"></i>
-                            <select name="Area" id="areaSelect" class="form-select form-select-custom" required>
-                                <option value="" disabled selected>Select Officer or Production</option>
-                                <option value="Officer">Officer</option>
-                                <option value="Production">Production</option>
+                            <select name="Area" id="areaSelect" class="form-select form-select-custom"
+                                @(field.IsRequired ? "required" : null)>
+                                <option value="" disabled selected>@(string.IsNullOrWhiteSpace(placeholder) ? "Select Officer or Production" : placeholder)</option>
+                                @foreach (var opt in areaOptions)
+                                {
+                                    <option value="@opt">@opt</option>
+                                }
                             </select>
                         </div>
-                    </div>
-                </div>
-
-                <div class="row g-4 mb-4">
-                    <div class="col-md-12">
-                        <label class="form-label fw-bold text-dark mb-2">Issue Category *</label>
+                    }
+                    else if (key == "category")
+                    {
+                        var categoryOptions = GetOptions(field, new List<string> { "Laptop", "Internet / Network", "Printer", "Software / Access" });
+                        <label for="issueCategorySelect" class="form-label fw-bold text-dark mb-2">
+                            @label
+                            @if (field.IsRequired)
+                            {
+                                <span class="text-danger">*</span>
+                            }
+                        </label>
                         <div class="input-group-custom">
                             <i class="fa-solid fa-layer-group input-icon"></i>
-                            <select name="Category" id="issueCategorySelect" class="form-select form-select-custom" required>
-                                <option value="" disabled selected>Select an issue category</option>
-                                <option value="Laptop">Laptop</option>
-                                <option value="Internet / Network">Internet / Network</option>
-                                <option value="Printer">Printer</option>
-                                <option value="Software / Access">Software / Access</option>
+                            <select name="Category" id="issueCategorySelect" class="form-select form-select-custom"
+                                @(field.IsRequired ? "required" : null)>
+                                <option value="" disabled selected>@(string.IsNullOrWhiteSpace(placeholder) ? "Select an issue category" : placeholder)</option>
+                                @foreach (var opt in categoryOptions)
+                                {
+                                    <option value="@opt">@opt</option>
+                                }
                             </select>
                         </div>
-                    </div>
-                </div>
+                    }
+                    else if (key == "problem_description")
+                    {
+                        <label for="ProblemDescription" class="form-label fw-bold text-dark mb-2">
+                            @label
+                            @if (field.IsRequired)
+                            {
+                                <span class="text-danger">*</span>
+                            }
+                        </label>
+                        <textarea id="ProblemDescription" name="ProblemDescription" rows="4"
+                                  class="form-control textarea-custom"
+                                  placeholder="@(string.IsNullOrWhiteSpace(placeholder) ? "Describe the issue in detail..." : placeholder)"
+                        @(field.IsRequired ? "required" : null)></textarea>
+                    }
+                    else
+                    {
+                        var inputId = $"FieldAnswers_{extraIdx}_Value";
+                        <input type="hidden" name="FieldAnswers[@extraIdx].FieldId" value="@field.Id" />
+                        <label for="@inputId" class="form-label fw-bold text-dark mb-2">
+                            @label
+                            @if (field.IsRequired)
+                            {
+                                <span class="text-danger">*</span>
+                            }
+                        </label>
 
-                <div class="mb-4">
-                    <label class="form-label fw-bold text-dark mb-2">Problem Description</label>
-                    <textarea name="ProblemDescription" rows="4" class="form-control textarea-custom" placeholder="Describe the issue in detail..." required></textarea>
-                </div>
+                        @if (type == "select")
+                        {
+                            var opts = GetOptions(field, new List<string>());
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-list input-icon"></i>
+                                <select id="@inputId" name="FieldAnswers[@extraIdx].Value"
+                                        class="form-select form-select-custom"
+                                    @(field.IsRequired ? "required" : null)>
+                                    <option value="" disabled selected>@(string.IsNullOrWhiteSpace(placeholder) ? $"Select {label}" : placeholder)</option>
+                                    @foreach (var opt in opts)
+                                    {
+                                        <option value="@opt">@opt</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                        else if (type == "textarea")
+                        {
+                            <textarea id="@inputId" name="FieldAnswers[@extraIdx].Value" rows="3"
+                                      class="form-control textarea-custom"
+                                      placeholder="@placeholder"
+                            @(field.IsRequired ? "required" : null)></textarea>
+                        }
+                        else
+                        {
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-pen input-icon"></i>
+                                <input type="@(type == "number" ? "number" : "text")"
+                                       id="@inputId" name="FieldAnswers[@extraIdx].Value"
+                                       class="form-control form-control-custom"
+                                       placeholder="@placeholder"
+                                @(field.IsRequired ? "required" : null) />
+                            </div>
+                        }
 
-                <div class="d-flex align-items-center gap-4 pt-2">
-                    <button type="submit" class="btn btn-submit-purple d-flex align-items-center gap-2">
-                        <span>Submit ticket</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
+                        extraIdx++;
+                    }
                 </div>
-            </form>
+            }
         </div>
 
-        <!-- ========================================== -->
+        <div class="d-flex align-items-center gap-4 pt-2">
+            <button type="submit" class="btn btn-submit-purple d-flex align-items-center gap-2">
+                <span>Submit ticket</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+</div>

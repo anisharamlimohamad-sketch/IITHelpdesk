@@ -1,271 +1,229 @@
-(function () {
-    'use strict';
+let fbFields = [];
 
-    let currentFormFields = [];
+function getAntiForgeryToken() {
+    const el = document.querySelector('input[name="__RequestVerificationToken"]');
+    return el ? el.value : '';
+}
 
-    function getAntiForgeryToken() {
-        const tokenInput = document.querySelector('#supportFieldForm input[name="__RequestVerificationToken"]');
-        return tokenInput ? tokenInput.value : '';
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function parseOptions(optionsJson) {
+    if (!optionsJson) return [];
+    try {
+        const arr = JSON.parse(optionsJson);
+        return Array.isArray(arr) ? arr : [];
+    } catch {
+        return [];
+    }
+}
+
+async function loadSupportFormFields() {
+    const listEl = document.getElementById('formFieldsList');
+    if (listEl) listEl.innerHTML = '<div class="text-muted small text-center py-4">Loading fields...</div>';
+
+    const res = await fetch('/AdminDashboard/GetSupportFormFields');
+    if (!res.ok) {
+        if (listEl) listEl.innerHTML = '<div class="text-danger small text-center py-4">Failed to load fields.</div>';
+        return;
     }
 
-    function showBuilderError(message) {
-        const list = document.getElementById('formFieldsList');
-        if (!list) return;
+    fbFields = await res.json();
+    renderFbAll();
+}
 
-        let alert = document.getElementById('formBuilderError');
-        if (!alert) {
-            alert = document.createElement('div');
-            alert.id = 'formBuilderError';
-            alert.className = 'alert alert-danger py-2 mb-2';
-            list.prepend(alert);
-        }
+function renderFbAll() {
+    renderFbList();
+    renderFbPreview();
+}
 
-        alert.textContent = message;
+function renderFbList() {
+    const listEl = document.getElementById('formFieldsList');
+    const badge = document.getElementById('fbFieldCountBadge');
+    const activeCount = fbFields.filter(f => f.isActive).length;
+    if (badge) badge.textContent = `${activeCount} active / ${fbFields.length} total`;
+
+    if (!listEl) return;
+    if (fbFields.length === 0) {
+        listEl.innerHTML = '<div class="text-muted small text-center py-4">No fields yet. Click <strong>Add Field</strong>.</div>';
+        return;
     }
 
-    function clearBuilderError() {
-        const alert = document.getElementById('formBuilderError');
-        if (alert) alert.remove();
-    }
+    listEl.innerHTML = fbFields.map((f, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === fbFields.length - 1;
+        const type = (f.fieldType || 'text').toLowerCase();
+        const opts = parseOptions(f.optionsJson);
 
-    async function readErrorMessage(response) {
-        try {
-            const body = await response.json();
-            if (body && body.message) return body.message;
-        } catch (error) {
-            if (!(error instanceof SyntaxError)) throw error;
-        }
-
-        return response.statusText || 'The request could not be completed.';
-    }
-
-    async function ensureSuccess(response) {
-        if (!response.ok) {
-            throw new Error(await readErrorMessage(response));
-        }
-
-        return response;
-    }
-
-    function toggleOptionsInput() {
-        const type = document.getElementById('fieldType');
-        const optionsWrap = document.getElementById('fieldOptionsWrap');
-        if (type && optionsWrap) {
-            optionsWrap.classList.toggle('d-none', type.value !== 'select');
-        }
-    }
-
-    function resetFieldEditor() {
-        const form = document.getElementById('supportFieldForm');
-        if (!form) return;
-
-        form.reset();
-        document.getElementById('fieldId').value = '0';
-        document.getElementById('fieldKey').disabled = false;
-        document.getElementById('fieldEditorTitle').textContent = 'Add New Question';
-        toggleOptionsInput();
-    }
-
-    async function loadSupportFormFields() {
-        const list = document.getElementById('formFieldsList');
-        if (!list) return;
-
-        clearBuilderError();
-        list.innerHTML = '<div class="text-muted small py-3">Loading fields...</div>';
-
-        try {
-            const response = await ensureSuccess(await fetch('/AdminDashboard/GetSupportFormFields'));
-            currentFormFields = await response.json();
-            renderFormFieldsList();
-        } catch (error) {
-            list.innerHTML = '<div class="text-muted small py-3">Unable to load fields.</div>';
-            showBuilderError('Could not load support form fields: ' + error.message);
-        }
-    }
-
-    function renderFormFieldsList() {
-        const wrap = document.getElementById('formFieldsList');
-        if (!wrap) return;
-
-        clearBuilderError();
-        if (!currentFormFields.length) {
-            wrap.innerHTML = '<div class="text-muted small py-3">No fields configured yet.</div>';
-            return;
-        }
-
-        wrap.innerHTML = currentFormFields.map(function (field, index) {
-            let optionsText = '';
-            if (field.optionsJson) {
-                try {
-                    const parsed = JSON.parse(field.optionsJson);
-                    if (Array.isArray(parsed) && parsed.length) {
-                        optionsText = ' - [' + parsed.join(', ') + ']';
-                    }
-                } catch (error) {
-                    optionsText = ' - [Invalid options JSON]';
-                }
-            }
-
-            return `
-                <div class="p-3 rounded-3 border bg-white d-flex justify-content-between align-items-center gap-3 ${field.isActive ? '' : 'opacity-50'}">
-                    <div>
-                        <div class="fw-semibold text-dark">
-                            ${escapeHtml(field.label)}
-                            <span class="badge bg-secondary-subtle text-dark ms-1">${escapeHtml(field.fieldType)}</span>
-                            ${field.isRequired ? '<span class="badge bg-danger-subtle text-danger ms-1">Required</span>' : ''}
-                            ${!field.isActive ? '<span class="badge bg-warning-subtle text-dark ms-1">Hidden</span>' : ''}
-                        </div>
-                        <div class="small text-muted">key: <code>${escapeHtml(field.fieldKey)}${escapeHtml(optionsText)}</code></div>
+        return `
+        <div class="border rounded-3 p-3 ${f.isActive ? 'bg-white' : 'bg-light opacity-75'}" style="border-style:${f.isActive ? 'solid' : 'dashed'} !important;">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="min-w-0">
+                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                        <span class="fw-semibold text-dark small">${escapeHtml(f.label)}</span>
+                        ${!f.isActive ? '<span class="badge bg-secondary-subtle text-secondary" style="font-size:10px;">Hidden</span>' : ''}
                     </div>
-                    <div class="d-flex align-items-center gap-1 flex-nowrap">
-                        <button type="button" class="btn btn-sm btn-light border" onclick="moveField(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Move Up">
-                            <i class="fa-solid fa-arrow-up"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-light border" onclick="moveField(${index}, 1)" ${index === currentFormFields.length - 1 ? 'disabled' : ''} title="Move Down">
-                            <i class="fa-solid fa-arrow-down"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="editField(${field.id})" title="Edit">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm ${field.isActive ? 'btn-outline-warning' : 'btn-outline-success'}" onclick="toggleField(${field.id})" title="${field.isActive ? 'Hide' : 'Enable'}">
-                            <i class="fa-solid ${field.isActive ? 'fa-eye-slash' : 'fa-eye'}"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteField(${field.id})" title="Delete">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                    <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                        <span class="badge bg-primary-subtle text-primary text-uppercase" style="font-size:10px;">${escapeHtml(type)}</span>
+                        <span class="badge ${f.isRequired ? 'bg-danger-subtle text-danger' : 'bg-light text-muted border'}" style="font-size:10px;">
+                            ${f.isRequired ? 'Required' : 'Optional'}
+                        </span>
+                        ${type === 'select' ? `<small class="text-muted" style="font-size:10px;">${opts.length} opts</small>` : ''}
                     </div>
                 </div>
-            `;
-        }).join('');
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" ${f.isActive ? 'checked' : ''} onchange="toggleFbField(${f.id})" title="Toggle Active/Hidden" />
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-secondary py-0 px-2" ${isFirst ? 'disabled' : ''} onclick="moveFbField(${idx}, -1)" title="Move Up">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary py-0 px-2" ${isLast ? 'disabled' : ''} onclick="moveFbField(${idx}, 1)" title="Move Down">
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                </div>
+                <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none py-0 px-2 fw-semibold" style="color:#9966cb;" onclick="openFbEditorModal(${f.id})">
+                        <i class="fa-regular fa-pen-to-square me-1"></i>Edit
+                    </button>
+                    <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none py-0 px-2 fw-semibold" onclick="deleteFbField(${f.id})">
+                        <i class="fa-regular fa-trash-can me-1"></i>Delete
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderFbPreview() {
+    const container = document.getElementById('fbLivePreviewContainer');
+    if (!container) return;
+
+    const active = fbFields.filter(f => f.isActive);
+    if (active.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center text-muted small py-4">No active fields to display.</div>';
+        return;
     }
 
-    function editField(id) {
-        const field = currentFormFields.find(function (item) { return item.id === id; });
-        if (!field) return;
+    container.innerHTML = active.map(f => {
+        const type = (f.fieldType || 'text').toLowerCase();
+        const isFull = type === 'textarea' || (f.fieldKey || '').toLowerCase() === 'category';
+        const colClass = isFull ? 'col-12' : 'col-md-6';
+        const req = f.isRequired ? '<span class="text-danger ms-1">*</span>' : '';
+        const ph = escapeHtml(f.placeholder || '');
 
-        document.getElementById('fieldId').value = field.id;
-        document.getElementById('fieldLabel').value = field.label;
-        document.getElementById('fieldKey').value = field.fieldKey;
-        document.getElementById('fieldKey').disabled = true;
-        document.getElementById('fieldType').value = field.fieldType;
-        document.getElementById('fieldPlaceholder').value = field.placeholder || '';
-        document.getElementById('fieldRequired').checked = !!field.isRequired;
-        document.getElementById('fieldActive').checked = !!field.isActive;
-        document.getElementById('fieldEditorTitle').textContent = 'Edit Question';
-
-        let csv = '';
-        if (field.optionsJson) {
-            try {
-                const parsed = JSON.parse(field.optionsJson);
-                if (Array.isArray(parsed)) csv = parsed.join(', ');
-            } catch (error) {
-                showBuilderError('The selected field has invalid options JSON and may need to be updated.');
-            }
+        let inputHtml = '';
+        if (type === 'select') {
+            const opts = parseOptions(f.optionsJson).map(o => `<option>${escapeHtml(o)}</option>`).join('');
+            inputHtml = `<select class="form-select bg-light"><option selected disabled>${ph || 'Select an option'}</option>${opts}</select>`;
+        } else if (type === 'textarea') {
+            inputHtml = `<textarea class="form-control bg-light" rows="3" placeholder="${ph}"></textarea>`;
+        } else {
+            inputHtml = `<input type="${type === 'number' ? 'number' : 'text'}" class="form-control bg-light" placeholder="${ph}" />`;
         }
-        document.getElementById('fieldOptionsCsv').value = csv;
-        toggleOptionsInput();
+
+        return `
+        <div class="${colClass}">
+            <label class="form-label small fw-bold mb-1">${escapeHtml(f.label)}${req}</label>
+            ${inputHtml}
+        </div>`;
+    }).join('');
+}
+
+function moveFbField(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= fbFields.length) return;
+    [fbFields[index], fbFields[target]] = [fbFields[target], fbFields[index]];
+    renderFbAll();
+}
+
+async function saveFieldOrder() {
+    const payload = fbFields.map((f, idx) => ({ id: f.id, sortOrder: idx + 1 }));
+    const res = await fetch('/AdminDashboard/ReorderSupportFormFields', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': getAntiForgeryToken()
+        },
+        body: JSON.stringify(payload)
+    });
+    if (res.ok) await loadSupportFormFields();
+}
+
+async function toggleFbField(id) {
+    const res = await fetch(`/AdminDashboard/ToggleSupportFormField?id=${id}`, {
+        method: 'POST',
+        headers: { 'RequestVerificationToken': getAntiForgeryToken() }
+    });
+    if (res.ok) {
+        const data = await res.json();
+        const item = fbFields.find(f => f.id === id);
+        if (item) item.isActive = data.isActive;
+        renderFbAll();
     }
+}
 
-    function moveField(index, delta) {
-        const target = index + delta;
-        if (target < 0 || target >= currentFormFields.length) return;
+async function deleteFbField(id) {
+    if (!confirm('Hide/delete this field from the form?')) return;
+    const res = await fetch(`/AdminDashboard/DeleteSupportFormField?id=${id}`, {
+        method: 'POST',
+        headers: { 'RequestVerificationToken': getAntiForgeryToken() }
+    });
+    if (res.ok) await loadSupportFormFields();
+}
 
-        const temp = currentFormFields[index];
-        currentFormFields[index] = currentFormFields[target];
-        currentFormFields[target] = temp;
-        currentFormFields.forEach(function (field, order) { field.sortOrder = order + 1; });
-        renderFormFieldsList();
-    }
+function toggleOptionsInput() {
+    const type = document.getElementById('fieldType').value;
+    document.getElementById('fieldOptionsWrap').classList.toggle('d-none', type !== 'select');
+}
 
-    async function saveFieldOrder() {
-        const payload = currentFormFields.map(function (field, index) {
-            return { id: field.id, sortOrder: index + 1 };
+function openFbEditorModal(id) {
+    const field = id ? fbFields.find(f => f.id === id) : null;
+    document.getElementById('fbEditorTitle').textContent = field ? 'Edit Form Field' : 'Add New Form Field';
+    document.getElementById('fieldId').value = field ? field.id : 0;
+    document.getElementById('fieldLabel').value = field ? field.label : '';
+    document.getElementById('fieldType').value = field ? (field.fieldType || 'text') : 'text';
+    document.getElementById('fieldKey').value = field ? (field.fieldKey || '') : '';
+    document.getElementById('fieldPlaceholder').value = field ? (field.placeholder || '') : '';
+    document.getElementById('fieldOptionsCsv').value = field ? parseOptions(field.optionsJson).join(', ') : '';
+    document.getElementById('fieldRequired').checked = field ? !!field.isRequired : false;
+    document.getElementById('fieldActive').checked = field ? !!field.isActive : true;
+    toggleOptionsInput();
+
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('fbFieldEditorModal'));
+    modal.show();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('supportFieldForm');
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = parseInt(document.getElementById('fieldId').value || '0', 10);
+        const url = id > 0 ? '/AdminDashboard/UpdateSupportFormField' : '/AdminDashboard/AddSupportFormField';
+
+        const fd = new FormData(form);
+        fd.set('IsRequired', document.getElementById('fieldRequired').checked ? 'true' : 'false');
+        fd.set('IsActive', document.getElementById('fieldActive').checked ? 'true' : 'false');
+
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'RequestVerificationToken': getAntiForgeryToken() },
+            body: fd
         });
 
-        try {
-            const response = await fetch('/AdminDashboard/ReorderSupportFormFields', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'RequestVerificationToken': getAntiForgeryToken()
-                },
-                body: JSON.stringify(payload)
-            });
-            await ensureSuccess(response);
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('fbFieldEditorModal'))?.hide();
             await loadSupportFormFields();
-        } catch (error) {
-            showBuilderError('Could not save field order: ' + error.message);
         }
-    }
-
-    async function toggleField(id) {
-        const formData = new FormData();
-        formData.append('id', id);
-        formData.append('__RequestVerificationToken', getAntiForgeryToken());
-
-        try {
-            await ensureSuccess(await fetch('/AdminDashboard/ToggleSupportFormField', { method: 'POST', body: formData }));
-            await loadSupportFormFields();
-        } catch (error) {
-            showBuilderError('Could not update the field: ' + error.message);
-        }
-    }
-
-    async function deleteField(id) {
-        if (!window.confirm('Remove this question from the support form?')) return;
-
-        const formData = new FormData();
-        formData.append('id', id);
-        formData.append('hardDelete', 'false');
-        formData.append('__RequestVerificationToken', getAntiForgeryToken());
-
-        try {
-            await ensureSuccess(await fetch('/AdminDashboard/DeleteSupportFormField', { method: 'POST', body: formData }));
-            await loadSupportFormFields();
-        } catch (error) {
-            showBuilderError('Could not remove the field: ' + error.message);
-        }
-    }
-
-    function escapeHtml(value) {
-        return String(value ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    window.toggleOptionsInput = toggleOptionsInput;
-    window.resetFieldEditor = resetFieldEditor;
-    window.loadSupportFormFields = loadSupportFormFields;
-    window.editField = editField;
-    window.moveField = moveField;
-    window.saveFieldOrder = saveFieldOrder;
-    window.toggleField = toggleField;
-    window.deleteField = deleteField;
-
-    const fieldForm = document.getElementById('supportFieldForm');
-    if (fieldForm) {
-        fieldForm.addEventListener('submit', async function (event) {
-            event.preventDefault();
-            clearBuilderError();
-
-            const id = Number(document.getElementById('fieldId').value || 0);
-            const url = id > 0
-                ? '/AdminDashboard/UpdateSupportFormField'
-                : '/AdminDashboard/AddSupportFormField';
-            const formData = new FormData(fieldForm);
-            formData.set('IsRequired', document.getElementById('fieldRequired').checked ? 'true' : 'false');
-            formData.set('IsActive', document.getElementById('fieldActive').checked ? 'true' : 'false');
-
-            try {
-                await ensureSuccess(await fetch(url, { method: 'POST', body: formData }));
-                resetFieldEditor();
-                await loadSupportFormFields();
-            } catch (error) {
-                showBuilderError('Could not save the field: ' + error.message);
-            }
-        });
-    }
-})();
+    });
+});

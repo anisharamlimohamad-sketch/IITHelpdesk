@@ -13,8 +13,6 @@ namespace ItHelpdesk.Models
         public string Department { get; set; } = string.Empty;
         public string Section { get; set; } = string.Empty;
         [Column("Area")]
-        public string Location { get; set; } = string.Empty;
-        [Column("UserCategory")]
         public string Area { get; set; } = string.Empty;
         public string Category { get; set; } = "General";
         public bool IsUrgent { get; set; } = false;

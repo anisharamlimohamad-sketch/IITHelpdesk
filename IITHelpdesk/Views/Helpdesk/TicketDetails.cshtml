@@ -335,7 +335,7 @@
                                 <small>Location</small>
                                 <strong>
                                     @{
-                                        var locParts = new[] { Model.Department, Model.Section, Model.Location }
+                                        var locParts = new[] { Model.Department, Model.Section}
                                             .Where(s => !string.IsNullOrWhiteSpace(s))
                                             .ToList();
                                     }

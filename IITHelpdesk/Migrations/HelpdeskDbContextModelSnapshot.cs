@@ -127,7 +127,7 @@ namespace ITHelpdesk.Migrations
                     b.Property<string>("Area")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
-                        .HasColumnName("UserCategory");
+                        .HasColumnName("Area");
 
                     b.Property<string>("AssetName")
                         .IsRequired()
@@ -157,11 +157,6 @@ namespace ITHelpdesk.Migrations
 
                     b.Property<bool>("IsUrgent")
                         .HasColumnType("bit");
-
-                    b.Property<string>("Location")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("Area");
 
                     b.Property<DateTime?>("PendingAt")
                         .HasColumnType("datetime2");
@@ -201,7 +196,6 @@ namespace ITHelpdesk.Migrations
                             Department = "Admin",
                             EmployeeId = "TW00446",
                             IsUrgent = false,
-                            Location = "Common Office Level 2",
                             ProblemDescription = "Battery problem",
                             Section = "MIS",
                             Status = "New",

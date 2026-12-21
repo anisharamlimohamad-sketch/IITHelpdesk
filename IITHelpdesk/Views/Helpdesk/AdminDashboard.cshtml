@@ -313,97 +313,154 @@
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- MODAL: MANAGE FORM FIELDS (SPLIT PREVIEW)  -->
+    <!-- ========================================== -->
     <div class="modal fade" id="formBuilderModal" tabindex="-1" aria-labelledby="formBuilderModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-scrollable">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-                <div class="modal-header border-bottom px-4 py-3">
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="formBuilderModalLabel">
-                            <i class="fa-solid fa-wpforms me-2 text-primary"></i>MIS Support Form Builder
-                        </h5>
-                        <small class="text-muted">Add, reorder, hide/enable (e.g., Full Name), or delete support ticket fields.</small>
+        <div class="modal-dialog modal-fullscreen-xl-down modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- Header -->
+                <div class="modal-header px-4 py-3 border-bottom" style="background: #f7f2fc;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-3 text-white shadow-sm"
+                             style="width:40px;height:40px;background:#9966cb;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="fw-bold text-dark mb-0" id="formBuilderModalLabel">MIS Support Form Builder</h5>
+                                <span class="badge rounded-pill" id="fbFieldCountBadge"
+                                      style="background:#eee2f8;color:#6c3e98;font-size:11px;">0 active</span>
+                            </div>
+                            <small class="text-muted">Toggle, reorder, edit, or add fields — preview updates live.</small>
+                        </div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
-                <div class="modal-body p-4">
-                    <div class="row g-4">
-                        <div class="col-lg-7">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="fw-bold mb-0">Form Fields</h6>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="saveFieldOrder()">
-                                    <i class="fa-solid fa-arrows-up-down me-1"></i> Save Order
-                                </button>
-                            </div>
+                <!-- Split Body -->
+                <div class="modal-body p-3 p-lg-4" style="background:#f8fafc;">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-4 align-items-start">
 
-                            <div id="formFieldsList" class="d-flex flex-column gap-2">
-                                <div class="text-muted small py-3">Loading fields...</div>
+                        <!-- LEFT: Manage Form Fields -->
+                        <div class="col-lg-5">
+                            <div class="card border rounded-4 shadow-sm">
+                                <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <h6 class="fw-bold mb-0">Form Fields</h6>
+                                        <small class="text-muted">Active fields show on User Portal.</small>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold"
+                                                id="fbSaveOrderBtn" onclick="saveFieldOrder()">
+                                            <i class="fa-solid fa-arrows-up-down me-1"></i>Save Order
+                                        </button>
+                                        <button type="button" class="btn btn-sm text-white fw-semibold"
+                                                style="background:#9966cb;"
+                                                onclick="openFbEditorModal(null)">
+                                            <i class="fa-solid fa-plus me-1"></i>Add Field
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column gap-2"
+                                     id="formFieldsList" style="max-height:62vh;overflow-y:auto;">
+                                    <div class="text-muted small text-center py-4">Loading fields...</div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="col-lg-5">
-                            <div class="p-3 rounded-3 border bg-light">
-                                <h6 class="fw-bold mb-3" id="fieldEditorTitle">Add New Question</h6>
-
-                                <form id="supportFieldForm">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" id="fieldId" name="Id" value="0" />
-
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small">Label *</label>
-                                        <input type="text" id="fieldLabel" name="Label" class="form-control" placeholder="e.g. Full Name, Extension No." required />
+                        <!-- RIGHT: Live User Portal Preview -->
+                        <div class="col-lg-7">
+                            <div class="card border rounded-4 shadow-sm overflow-hidden">
+                                <div class="px-3 py-2 bg-light border-bottom d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="rounded-circle bg-danger" style="width:9px;height:9px;display:inline-block;"></span>
+                                        <span class="rounded-circle bg-warning" style="width:9px;height:9px;display:inline-block;"></span>
+                                        <span class="rounded-circle bg-success" style="width:9px;height:9px;display:inline-block;"></span>
+                                        <small class="text-muted fw-medium ms-2">Live User Portal Preview</small>
                                     </div>
-
-                                    <div class="row g-2 mb-3">
-                                        <div class="col-6">
-                                            <label class="form-label fw-semibold small">Input Type</label>
-                                            <select id="fieldType" name="FieldType" class="form-select" onchange="toggleOptionsInput()">
-                                                <option value="text">Text</option>
-                                                <option value="select">Dropdown (Select)</option>
-                                                <option value="textarea">Textarea</option>
-                                                <option value="number">Number</option>
-                                            </select>
+                                    <small class="text-muted d-none d-sm-inline">/UserPortal/SubmitIncident</small>
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center gap-3 mb-3">
+                                        <div class="d-inline-flex align-items-center justify-content-center rounded-3 text-danger border border-danger-subtle"
+                                             style="width:46px;height:46px;background:#fff1f2;">
+                                            <i class="fa-solid fa-wrench fs-5"></i>
                                         </div>
-                                        <div class="col-6">
-                                            <label class="form-label fw-semibold small">Field Key (optional)</label>
-                                            <input type="text" id="fieldKey" name="FieldKey" class="form-control" placeholder="auto-generated" />
+                                        <div>
+                                            <h5 class="fw-bold mb-0">MIS Support Ticket</h5>
+                                            <small class="text-muted">Fill the details and MIS team will review your request.</small>
                                         </div>
                                     </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small">Placeholder</label>
-                                        <input type="text" id="fieldPlaceholder" name="Placeholder" class="form-control" placeholder="e.g. Enter your full name" />
+                                    <hr class="my-3" />
+                                    <div id="fbLivePreviewContainer" class="row g-3">
+                                        <div class="text-muted small text-center py-4">Preview will appear here...</div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
 
-                                    <div class="mb-3 d-none" id="fieldOptionsWrap">
-                                        <label class="form-label fw-semibold small">Options (comma-separated)</label>
-                                        <input type="text" id="fieldOptionsCsv" name="OptionsCsv" class="form-control" placeholder="Laptop, Printer, Software / Access" />
-                                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                                    <div class="d-flex flex-wrap gap-4 mb-3">
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" id="fieldRequired" name="IsRequired" value="true" checked />
-                                            <label class="form-check-label small" for="fieldRequired">Required</label>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" id="fieldActive" name="IsActive" value="true" checked />
-                                            <label class="form-check-label small" for="fieldActive">Active on Portal</label>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex gap-2">
-                                        <button type="submit" class="btn btn-primary fw-semibold flex-grow-1" id="saveFieldBtn">
-                                            <i class="fa-solid fa-plus me-1"></i> Save Question
-                                        </button>
-                                        <button type="button" class="btn btn-outline-secondary" onclick="resetFieldEditor()">
-                                            Reset
-                                        </button>
-                                    </div>
-                                </form>
+    <!-- Nested Modal: Add / Edit Field -->
+    <div class="modal fade" id="fbFieldEditorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h6 class="modal-title fw-bold" id="fbEditorTitle">Add New Form Field</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="supportFieldForm">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="fieldId" name="Id" value="0" />
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Question Label <span class="text-danger">*</span></label>
+                            <input type="text" id="fieldLabel" name="Label" class="form-control" placeholder="e.g. Full Name, Phone Ext" required />
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Input Type</label>
+                                <select id="fieldType" name="FieldType" class="form-select" onchange="toggleOptionsInput()">
+                                    <option value="text">Text Input</option>
+                                    <option value="select">Dropdown (Select)</option>
+                                    <option value="textarea">Paragraph (Textarea)</option>
+                                    <option value="number">Number</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Field Key (optional)</label>
+                                <input type="text" id="fieldKey" name="FieldKey" class="form-control" placeholder="auto-generated" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Placeholder</label>
+                            <input type="text" id="fieldPlaceholder" name="Placeholder" class="form-control" placeholder="e.g. Enter your answer..." />
+                        </div>
+                        <div class="mb-3 d-none" id="fieldOptionsWrap">
+                            <label class="form-label small fw-semibold">Dropdown Options (comma-separated)</label>
+                            <input type="text" id="fieldOptionsCsv" name="OptionsCsv" class="form-control" placeholder="Low, Medium, High, Urgent" />
+                        </div>
+                        <div class="d-flex gap-4 pt-1">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="fieldRequired" name="IsRequired" value="true" />
+                                <label class="form-check-label small fw-semibold" for="fieldRequired">Required</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="fieldActive" name="IsActive" value="true" checked />
+                                <label class="form-check-label small fw-semibold" for="fieldActive">Active on Portal</label>
                             </div>
                         </div>
                     </div>
-                </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background:#9966cb;" id="saveFieldBtn">Save Field</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

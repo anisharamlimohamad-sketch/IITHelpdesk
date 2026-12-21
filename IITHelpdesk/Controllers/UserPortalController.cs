@@ -29,6 +29,12 @@ namespace ItHelpdesk.Controllers
                 ViewBag.AnnouncementType = latestAnnouncement.Type;
             }
 
+                ViewBag.SupportFormFields = await _context.SupportFormFields
+                .Where(f => f.IsActive)
+                .OrderBy(f => f.SortOrder)
+                .ThenBy(f => f.Id)
+                .ToListAsync();
+
             return View("~/Views/Helpdesk/UserPortal.cshtml");
         }
 
@@ -53,6 +59,17 @@ namespace ItHelpdesk.Controllers
             model.Status = string.IsNullOrWhiteSpace(model.Status) ? "New" : model.Status;
             model.AdminComments ??= "";
             model.ActionLogs = new List<IncidentActionLog>();
+
+            // Link dynamic FieldAnswers to the new ticket Id and skip blank optional entries
+            model.FieldAnswers = (model.FieldAnswers ?? new List<IncidentFieldAnswer>())
+                .Where(a => a.FieldId > 0 && !string.IsNullOrWhiteSpace(a.Value))
+                .Select(a => new IncidentFieldAnswer
+                {
+                    IncidentId = model.Id,
+                    FieldId = a.FieldId,
+                    Value = a.Value.Trim()
+                })
+                .ToList();
 
             _context.Incidents.Add(model);
             await _context.SaveChangesAsync();
