@@ -27,7 +27,6 @@
     }
 
     // Helper untuk dapatkan tarikh/masa status berubah secara selamat
-    // (Sesuaikan nama property jika Model guna nama lain, cth: StatusChangedAt / UpdatedAt / LastUpdated)
     DateTime? statusChangedAt = null;
     var candidateDateProps = new[] { "StatusChangedAt", "StatusUpdatedAt", "UpdatedAt", "LastUpdated", "ModifiedAt" };
     foreach (var propName in candidateDateProps)
@@ -53,7 +52,6 @@
         }
     }
 
-    // Fallback ke log terakhir jika ada action log
     if (!statusChangedAt.HasValue && Model.ActionLogs != null && Model.ActionLogs.Any())
     {
         statusChangedAt = Model.ActionLogs.OrderByDescending(l => l.Timestamp).First().Timestamp;
@@ -137,6 +135,55 @@
             badgeDot = "#16a34a";
             break;
     }
+
+    // Step 2: Gabungan borang terkini (SupportFormFields) + jawapan dinamik (IncidentFieldAnswers) + nilai teras (Model)
+    var allFormFields = ViewBag.SupportFormFields as List<SupportFormField> ?? new List<SupportFormField>();
+    var extraAnswers = ViewBag.IncidentFieldAnswers as List<IncidentFieldAnswer> ?? new List<IncidentFieldAnswer>();
+    var fieldsMap = ViewBag.SupportFormFieldsMap as Dictionary<int, SupportFormField> ?? new Dictionary<int, SupportFormField>();
+
+    var answerByFieldId = extraAnswers
+        .GroupBy(a => a.FieldId)
+        .ToDictionary(g => g.Key, g => g.Last().Value ?? "");
+
+    string? GetCoreValue(string key) => key.ToLowerInvariant() switch
+    {
+        "employee_id" => Model.EmployeeId,
+        "asset_name" => Model.AssetName,
+        "department" => Model.Department,
+        "area" => Model.Area,
+        "category" => Model.Category,
+        "problem_description" => Model.ProblemDescription,
+        _ => null
+    };
+
+    var syncedFields = allFormFields
+        .Where(f => f.IsActive || answerByFieldId.ContainsKey(f.Id))
+        .OrderBy(f => f.SortOrder)
+        .ThenBy(f => f.Id)
+        .Select(f =>
+        {
+            var key = (f.FieldKey ?? "").Trim().ToLowerInvariant();
+            var isCore = key is "employee_id" or "asset_name" or "department" or "area" or "category" or "problem_description";
+            var value = isCore
+                ? (GetCoreValue(key) ?? (answerByFieldId.TryGetValue(f.Id, out var v1) ? v1 : ""))
+                : (answerByFieldId.TryGetValue(f.Id, out var v2) ? v2 : "");
+
+            return new
+            {
+                Label = string.IsNullOrWhiteSpace(f.Label) ? f.FieldKey : f.Label,
+                Type = (f.FieldType ?? "text").ToLowerInvariant(),
+                IsCore = isCore,
+                IsActive = f.IsActive,
+                Value = value
+            };
+        })
+        .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+        .ToList();
+
+    var knownFieldIds = allFormFields.Select(f => f.Id).ToHashSet();
+    var orphanAnswers = extraAnswers
+        .Where(a => !knownFieldIds.Contains(a.FieldId) && !string.IsNullOrWhiteSpace(a.Value))
+        .ToList();
 }
 
 <!DOCTYPE html>
@@ -156,7 +203,7 @@
     <!-- ========================================== -->
     <!---------------- CUSTOM STYLES ----------------->
     <!-- ========================================== -->
-        <link rel="stylesheet" href="~/css/ticketdetails.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ticketdetails.css" asp-append-version="true" />
 </head>
 <body>
 
@@ -256,9 +303,7 @@
                 <!-- ========================================== -->
                 <!--------------- STATUS TRACKER ----------------->
                 <!-- ========================================== -->
-
                 @{
-                    // Fallback jika tiket lama tiada AssignedAt/PendingAt/ResolvedAt tetapi status sekarang adalah status tersebut
                     DateTime? submittedTime = Model.CreatedAt != default ? Model.CreatedAt : (DateTime?)null;
                     DateTime? assignedTime = Model.AssignedAt ?? (statusNorm == "assigned" ? Model.StatusChangedAt : (DateTime?)null);
                     DateTime? pendingTime = Model.PendingAt ?? (statusNorm == "pending" ? Model.StatusChangedAt : (DateTime?)null);
@@ -335,7 +380,7 @@
                                 <small>Location</small>
                                 <strong>
                                     @{
-                                        var locParts = new[] { Model.Department, Model.Section}
+                                        var locParts = new[] { Model.Department, Model.Section }
                                             .Where(s => !string.IsNullOrWhiteSpace(s))
                                             .ToList();
                                     }
@@ -408,6 +453,52 @@
                     </div>
 
                 </div>
+
+                <!-- ========================================== -->
+                <!---- SYNCED FORM RESPONSES (STEP 2) ---------->
+                <!-- ========================================== -->
+                @if (syncedFields.Any() || orphanAnswers.Any())
+                {
+                    <div class="card" style="padding: 18px 20px; margin-top: 14px;">
+                        <div class="prob-title" style="margin-bottom: 12px;">
+                            <i class="fa-solid fa-list-check text-primary"></i>
+                            <span>Submitted Form Responses (Synced with Form Builder)</span>
+                        </div>
+
+                        <div class="row g-3">
+                            @foreach (var row in syncedFields)
+                            {
+                                var isWide = row.Type == "textarea" || row.Label.Contains("Description", StringComparison.OrdinalIgnoreCase);
+                                <div class="@(isWide ? "col-12" : "col-md-6")">
+                                    <div class="meta-box" style="height: 100%;">
+                                        <small style="display:block; color: var(--muted); font-size: 11px; margin-bottom: 4px;">
+                                            @row.Label
+                                            @if (!row.IsActive)
+                                            {
+                                                <span class="badge bg-warning-subtle text-dark border ms-1" style="font-size: 10px;">Hidden now</span>
+                                            }
+                                        </small>
+                                        <strong style="white-space: pre-line; word-break: break-word;">@row.Value</strong>
+                                    </div>
+                                </div>
+                            }
+
+                            @foreach (var orphan in orphanAnswers)
+                            {
+                                var label = fieldsMap.TryGetValue(orphan.FieldId, out var ff) && !string.IsNullOrWhiteSpace(ff.Label)
+                                    ? ff.Label
+                                    : $"Field #{orphan.FieldId}";
+                                <div class="col-md-6">
+                                    <div class="meta-box" style="height: 100%;">
+                                        <small style="display:block; color: var(--muted); font-size: 11px; margin-bottom: 4px;">@label</small>
+                                        <strong style="white-space: pre-line; word-break: break-word;">@orphan.Value</strong>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
             </div>
         }
 
@@ -457,6 +548,7 @@
                     <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 700;">Add log entry</h3>
 
                     <form asp-controller="AdminDashboard" asp-action="AddActionLog" method="post">
+                        @Html.AntiForgeryToken()
                         <input type="hidden" name="incidentId" value="@Model.Id" />
 
                         <div class="field-group">

@@ -362,14 +362,33 @@ namespace ItHelpdesk.Controllers
         [HttpGet]
         public async Task<IActionResult> TicketDetails(string id)
         {
+            if (string.IsNullOrWhiteSpace(id))
+                return NotFound();
+
             var incident = await _context.Incidents
+                .AsNoTracking()
                 .Include(i => i.ActionLogs)
                 .FirstOrDefaultAsync(i => i.Id == id);
 
             if (incident == null)
-            {
                 return NotFound();
-            }
+
+            var answers = await _context.IncidentFieldAnswers
+                .AsNoTracking()
+                .Where(a => a.IncidentId == id)
+                .ToListAsync();
+
+            var formFields = await _context.SupportFormFields
+                .AsNoTracking()
+                .OrderBy(f => f.SortOrder)
+                .ThenBy(f => f.Id)
+                .ToListAsync();
+
+            ViewBag.IncidentFieldAnswers = answers;
+            ViewBag.SupportFormFields = formFields;
+            ViewBag.SupportFormFieldsMap = formFields
+                .GroupBy(f => f.Id)
+                .ToDictionary(g => g.Key, g => g.First());
 
             return View("~/Views/Helpdesk/TicketDetails.cshtml", incident);
         }

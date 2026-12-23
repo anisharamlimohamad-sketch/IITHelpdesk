@@ -55,7 +55,6 @@ namespace ItHelpdesk.Controllers
             }
 
             model.Id = $"{currentDate}-{nextNumber:D2}";
-            model.Area = model.Area?.Trim() ?? string.Empty;
             model.Status = string.IsNullOrWhiteSpace(model.Status) ? "New" : model.Status;
             model.AdminComments ??= "";
             model.ActionLogs = new List<IncidentActionLog>();
@@ -70,6 +69,50 @@ namespace ItHelpdesk.Controllers
                     Value = a.Value.Trim()
                 })
                 .ToList();
+
+            // Sync Area (Production / Officer) daripada model.Area, Request.Form, atau FieldAnswers
+            model.Area = model.Area?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(model.Area))
+            {
+                var formRole = Request.Form["UserCategory"].FirstOrDefault()
+                               ?? Request.Form["Area"].FirstOrDefault();
+
+                if (!string.IsNullOrWhiteSpace(formRole))
+                {
+                    model.Area = formRole.Trim();
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Area) && model.FieldAnswers.Any())
+            {
+                var areaFieldIds = await _context.SupportFormFields
+                    .Where(f =>
+                        f.FieldKey == "user_category" ||
+                        f.FieldKey == "category_user" ||
+                        f.FieldKey == "area")
+                    .Select(f => f.Id)
+                    .ToListAsync();
+
+                var answer = model.FieldAnswers.FirstOrDefault(a => areaFieldIds.Contains(a.FieldId));
+                if (answer != null && !string.IsNullOrWhiteSpace(answer.Value))
+                {
+                    model.Area = answer.Value.Trim();
+                }
+            }
+
+            // Fallback terakhir: jika masih kosong, kesan jawapan "Production" atau "Officer" secara langsung
+            if (string.IsNullOrWhiteSpace(model.Area) && model.FieldAnswers.Any())
+            {
+                var roleAnswer = model.FieldAnswers.FirstOrDefault(a =>
+                    string.Equals(a.Value, "Production", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(a.Value, "Officer", StringComparison.OrdinalIgnoreCase));
+
+                if (roleAnswer != null)
+                {
+                    model.Area = roleAnswer.Value.Trim();
+                }
+            }
 
             _context.Incidents.Add(model);
             await _context.SaveChangesAsync();
