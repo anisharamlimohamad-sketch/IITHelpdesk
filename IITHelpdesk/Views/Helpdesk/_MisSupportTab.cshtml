@@ -42,6 +42,9 @@
         ["Resolved"] = ("res", "fa-solid fa-check"),
         ["Closed"] = ("clo", "fa-solid fa-lock")
     };
+
+    const int pageSize = 10;
+    int initialTotalPages = Math.Max(1, (int)Math.Ceiling((double)sortedIncidents.Count / pageSize));
 }
 
 <div class="tab-pane fade show active" id="incidents-pane" role="tabpanel">
@@ -60,7 +63,7 @@
         </div>
 
         <div class="table-wrap">
-            <table class="tbl align-middle">
+            <table class="tbl align-middle" id="incidentsTable">
                 <thead>
                     <tr>
                         <th style="width: 36px;">#</th>
@@ -74,7 +77,7 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="incidentsTableBody">
                     @if (sortedIncidents.Any())
                     {
                         for (int i = 0; i < sortedIncidents.Count; i++)
@@ -194,7 +197,9 @@
                                                disabled="@(isClosed ? "disabled" : null)" />
 
                                         <button type="submit" class="btn btn-sm btn-outline-primary py-1 px-2 text-nowrap save-action-btn"
-                                                disabled="@(isClosed ? "disabled" : null)">Save</button>
+                                                disabled="@(isClosed ? "disabled" : null)">
+                                            Save
+                                        </button>
                                         <a href="@Url.Action("TicketDetails", "AdminDashboard", new { id = item.Id })"
                                            class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-1 shadow-sm text-nowrap"
                                            style="font-size: 11px; border-radius: 20px; padding: 5px 12px;">
@@ -207,10 +212,19 @@
                     }
                     else
                     {
-                        <tr><td colspan="8" class="text-center py-4 text-muted">No support tickets found.</td></tr>
+                        <tr id="noDataRow"><td colspan="8" class="text-center py-4 text-muted">No support tickets found.</td></tr>
                     }
                 </tbody>
             </table>
+
+            <div class="incident-pagination-wrap"
+                 id="incidentPaginationBar"
+                 aria-label="Table Pagination"
+                 data-page-size="@pageSize"></div>
+                <small class="text-muted fw-semibold" id="incidentPageInfo">
+                    Showing page 1 of @initialTotalPages
+                </small>
+            </div>
         </div>
     </div>
 </div>

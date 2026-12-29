@@ -79,48 +79,86 @@
                     </div>
 
                     <!-- Mock Status Card + MIS Announcement -->
-                    <div class="col-lg-5 d-flex flex-column gap-3">
+                    <div class="col-lg-5 d-flex flex-column align-items-center gap-3">
 
-                        <!-- 2. Dynamic MIS Announcement Card -->
+                        <!-- 2. Dynamic MIS Announcement Card (Besar, penuh lebar) -->
                         @if (ViewBag.AnnouncementTitle != null)
                         {
-                            <div class="mock-ticket border-start border-4 border-warning" style="transform: none;">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1 fw-bold" style="font-size: 0.75rem;">
-                                        <i class="fa-solid fa-bullhorn me-1"></i> MIS Announcement
-                                    </span>
-                                    @if (ViewBag.AnnouncementDate != null)
-                                    {
-                                        <small class="text-muted" style="font-size: 0.8rem;">
-                                            <i class="fa-regular fa-clock me-1"></i>@ViewBag.AnnouncementDate
-                                        </small>
-                                    }
+                            <div class="mock-ticket ann-card-large w-100 d-flex align-items-start gap-3 border-0">
+                                <!-- Left Icon Box -->
+                                <div class="ann-icon-box d-flex align-items-center justify-content-center flex-shrink-0">
+                                    <i class="fa-solid fa-bullhorn text-dark"></i>
                                 </div>
 
-                                <h6 class="fw-bold text-dark mb-1">@ViewBag.AnnouncementTitle</h6>
-                                <p class="small text-muted mb-0" style="line-height: 1.5;">
-                                    @ViewBag.AnnouncementContent
-                                </p>
+                                <!-- Right Content -->
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-bold ann-label">
+                                            MIS Announcement
+                                        </span>
+                                        @if (ViewBag.AnnouncementDate != null)
+                                        {
+                                            <small class="ann-date">
+                                                @ViewBag.AnnouncementDate
+                                            </small>
+                                        }
+                                    </div>
+
+                                    <h5 class="fw-bold ann-title">
+                                        @ViewBag.AnnouncementTitle
+                                    </h5>
+
+                                    <p class="mb-0 ann-content">
+                                        @ViewBag.AnnouncementContent
+                                    </p>
+                                </div>
                             </div>
                         }
-                
-                        <!-- 1. Mock Status Card -->
-                        <div class="mock-ticket d-none d-lg-block" style="transform: none;">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <!-- 1. Mock Status Card (Kecil, center tepat di bawah Announcement) -->
+                        <div class="ref-ticket-card d-none d-lg-block">
+                            <!-- kekalkan isi dalaman sama seperti sebelum -->
+                            <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
-                                    <small class="text-muted d-block">Reference Ticket</small>
-                                    <span class="fw-bold fs-5 text-primary">20261101-01</span>
+                                    <div class="ref-label">Reference ticket</div>
+                                    <div class="ref-number">20261101-01</div>
                                 </div>
-                                <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill">In Progress</span>
+                                <span class="ref-status-badge">
+                                    <span class="ref-status-dot"></span>
+                                    In progress
+                                </span>
                             </div>
-                            <div class="row g-2 mb-3 small">
-                                <div class="col-6"><span class="text-muted">Asset:</span> <strong>NGKPC000</strong></div>
-                                <div class="col-6"><span class="text-muted">Dept:</span> <strong>Finance</strong></div>
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <div class="ref-meta-label">Asset</div>
+                                    <div class="ref-meta-value">NGKPC000</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="ref-meta-label">Department</div>
+                                    <div class="ref-meta-value">Finance</div>
+                                </div>
                             </div>
-                            <hr />
-                            <div class="d-flex align-items-center gap-2 small text-muted">
-                                <i class="fa-solid fa-comment-dots text-primary"></i>
-                                <span>Technician is diagnosing hardware memory issue.</span>
+
+                            <div class="ref-progress-grid">
+                                <div class="ref-step is-done">
+                                    <div class="ref-step-bar"></div>
+                                    <div class="ref-step-text">Submitted</div>
+                                </div>
+                                <div class="ref-step is-active">
+                                    <div class="ref-step-bar"></div>
+                                    <div class="ref-step-text">In progress</div>
+                                </div>
+                                <div class="ref-step">
+                                    <div class="ref-step-bar"></div>
+                                    <div class="ref-step-text">Resolved</div>
+                                </div>
+                            </div>
+
+                            <div class="ref-divider"></div>
+
+                            <div class="ref-note-box">
+                                Technician is diagnosing hardware memory issue.
                             </div>
                         </div>
                     </div>

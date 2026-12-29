@@ -203,6 +203,11 @@ function openFbEditorModal(id) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('[data-load-support-form-fields]')?.addEventListener('click', loadSupportFormFields);
+    document.getElementById('fbSaveOrderBtn')?.addEventListener('click', saveFieldOrder);
+    document.querySelector('[data-add-support-form-field]')?.addEventListener('click', () => openFbEditorModal(null));
+    document.getElementById('fieldType')?.addEventListener('change', toggleOptionsInput);
+
     const form = document.getElementById('supportFieldForm');
     if (!form) return;
 
