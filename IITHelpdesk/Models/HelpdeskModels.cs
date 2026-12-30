@@ -114,4 +114,58 @@ namespace ItHelpdesk.Models
         public string Value { get; set; } = string.Empty;
         public SupportFormField? Field { get; set; }
     }
+
+    public class RequestFormField
+    {
+        public int Id { get; set; }
+
+        [Required, MaxLength(40)]
+        public string SectionCode { get; set; } = "APPLICATION_INFO";
+        // Matches: APPLICATION_INFO, EMAIL, MCFRAME, ONLINE, USB,
+        // INTERNET, PURCHASE, MOBILE, COPILOT, ASSET_RETURN_R03
+
+        [Required, MaxLength(80)]
+        public string FieldKey { get; set; } = string.Empty;
+
+        [Required, MaxLength(120)]
+        public string Label { get; set; } = string.Empty;
+
+        [Required, MaxLength(30)]
+        public string FieldType { get; set; } = "text"; // text, number, textarea, select, date, checkbox
+
+        [MaxLength(200)]
+        public string? Placeholder { get; set; }
+
+        public string? OptionsJson { get; set; }
+
+        public bool IsRequired { get; set; } = false;
+        public bool IsActive { get; set; } = true;
+        public int SortOrder { get; set; } = 0;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+    }
+
+    public class RequestFormFieldInput
+    {
+        public int Id { get; set; }
+        public string SectionCode { get; set; } = "APPLICATION_INFO";
+        public string? FieldKey { get; set; }
+        public string Label { get; set; } = string.Empty;
+        public string FieldType { get; set; } = "text";
+        public string? Placeholder { get; set; }
+        public string? OptionsCsv { get; set; }
+        public bool IsRequired { get; set; } = false;
+        public bool IsActive { get; set; } = true;
+        public int SortOrder { get; set; } = 0;
+    }
+
+    public class MisRequestFieldAnswer
+    {
+        public int Id { get; set; }
+        [Required]
+        public string MisRequestId { get; set; } = string.Empty; // Matches MisRequestViewModel.Id (string)
+        public int FieldId { get; set; }
+        public string Value { get; set; } = string.Empty;
+        public MisRequestViewModel? MisRequest { get; set; }
+        public RequestFormField? Field { get; set; }
+    }
 }

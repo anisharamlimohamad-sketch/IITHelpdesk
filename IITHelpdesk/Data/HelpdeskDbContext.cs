@@ -15,6 +15,7 @@ namespace ItHelpdesk.Data
         public DbSet<IncidentActionLog> IncidentActionLogs { get; set; }
         public DbSet<Announcement> Announcements { get; set; }
         public DbSet<SupportFormField> SupportFormFields { get; set; }
+        public DbSet<RequestFormField> RequestFormFields { get; set; }
         public DbSet<IncidentFieldAnswer> IncidentFieldAnswers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
